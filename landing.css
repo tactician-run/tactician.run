@@ -2147,3 +2147,8 @@ body .founding-rate .fr-headline { font-family: var(--font-mono); font-size: 10.
   .fl-row { font-size: 10px; padding-inline: 10px; }
   .fl-hd { padding-inline: 10px; }
 }
+
+/* The directive card only ever shows PUSH, or PROCEED once the plan is kept, and both are
+   green in the brand map (PUSH/PROCEED green, MODIFY/REDUCE amber). console.css colours the
+   card's accent with --status-at-risk, so point that token at green inside the card only. */
+.tc-console { --status-at-risk: var(--status-on-track); }
