@@ -154,7 +154,7 @@
 </nav>
 
 <!-- ─────────────────────────  HERO  ─────────────────────────── -->
-<header class="section hero" id="top" data-screen-label="01 Hero">
+<header class="section hero sec-a" id="top" data-screen-label="01 Hero">
   <div class="container">
     <div class="hero-grid">
       <div class="hero-text">
@@ -259,8 +259,53 @@
   </div>
 </header>
 
+<!-- ─────────────────────────  TRAJECTORY SCROLL  ─────────────────────────── -->
+<!-- One pinned inset: the next directive on top, the block's spine in the middle, synced runs
+     below. Each scroll step lands one run; scroll-tour.js derives the directive from the rules. -->
+<section class="section sec-b" id="trajectory" data-screen-label="02 Trajectory">
+  <div class="container tj-head">
+    <div class="sec-head">
+      <span class="t-eyebrow"><span class="dot"></span> Live · One block</span>
+      <h2 class="t-section-head" style="margin-top: 24px;">Every run, synced. <span class="t-mute">Every day, a directive.</span></h2>
+    </div>
+  </div>
+  <div class="tj-seq" id="tj-seq">
+    <div class="tj-stage" id="tj-stage">
+      <div class="container">
+        <div class="tj-grid">
+          <div class="tj-copy">
+            <span class="t-eyebrow"><span class="dot"></span> Live · One block</span>
+            <h2 class="t-section-head">Every run, synced. <span class="t-mute">Every day, a directive.</span></h2>
+            <p class="t-lede lede" style="margin-top: 24px;">Each run lands from Strava. Tactician re-reads the block, checks every rule, and proposes the next session. The solid line is what you ran. The dashed line is the plan as built.</p>
+          </div>
+          <div class="tj-box" id="tj-box">
+            <div class="tj-inset" id="tj-inset" aria-label="Sample block: directive, weekly volume and synced runs">
+              <div class="tj-strip"><span id="tj-day">Next session</span><span id="tj-wk">Wk 9/12</span></div>
+              <div class="tj-dir">
+                <div class="tj-vrow"><div class="tj-verb v-go" id="tj-verb">PUSH</div><div class="tj-rule" id="tj-rule"><b></b><span>Undertraining · fired</span></div></div>
+                <p class="tj-rat" id="tj-rat">ACR 0.66 is under 0.70 with 1 hard session in 7 days. Long run extended 1.5 mi.</p>
+                <div class="tj-ins"><span>ACR <b id="tj-acr">0.66</b></span><span>Hard · 7D <b id="tj-hard">1</b></span><span>Since rest <b id="tj-rest">2</b></span></div>
+              </div>
+              <div class="tj-chart">
+                <div class="tj-hd"><span>Weekly volume · mi</span><b id="tj-vw">Diverged · W7</b></div>
+                <div class="tj-phases" id="tj-ph"></div>
+                <svg class="tj-svg" id="tj-svg" viewBox="0 0 360 214" role="img" aria-label="Weekly volume: executed against the plan as built"></svg>
+                <div class="tj-legend"><span><i></i>EXECUTED</span><span><i class="cp"></i>CURRENT PLAN</span><span><i class="im"></i>AS BUILT</span><span><i class="mu"></i>REWRITE</span></div>
+              </div>
+              <div class="tj-runs">
+                <div class="tj-hd"><span>Synced from Strava</span><b>● Live</b></div>
+                <div class="tj-feed" id="tj-feed"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ─────────────────────────  POSITIONING / STATS  ───────────────────────── -->
-<section class="section positioning" data-screen-label="02 Positioning">
+<section class="section positioning sec-a" data-screen-label="02 Positioning">
   <div class="container">
     <div class="positioning-grid">
       <div class="positioning-headline reveal">
@@ -283,7 +328,7 @@
 </section>
 
 <!-- ─────────────────────────  PROBLEM  ─────────────────────────── -->
-<section class="section" id="problem" data-screen-label="03 Problem">
+<section class="section sec-b" id="problem" data-screen-label="03 Problem">
   <div class="container">
     <div class="sec-head reveal">
       <span class="t-eyebrow"><span class="dot"></span> Problem · 01</span>
@@ -379,15 +424,27 @@
 </section>
 
 <!-- ─────────────────────────  SOLUTION / FEATURES  ─────────────────────────── -->
-<section class="section" id="system" data-screen-label="04 System">
+<section class="section sec-a" id="system" data-screen-label="04 System">
   <div class="container">
     <div class="sec-head reveal">
       <span class="t-eyebrow"><span class="dot"></span> System · 02</span>
-      <h2 class="t-section-head" style="margin-top: 24px;">A rules-based engine. Five rules. One directive per day.</h2>
-      <p class="t-lede lede">Overload, intensity stacking, recovery, undertraining, ramp. Five rules, evaluated in priority order on every synced session. Deterministic. Auditable. The engine proposes; you decide what reaches the plan.</p>
+      <h2 class="t-section-head" style="margin-top: 24px;">A rules-based engine. <span class="t-mute">Five rules. One directive per day.</span></h2>
+      <p class="t-lede lede">Overload, intensity stacking, recovery, undertraining, ramp. Five rules, evaluated in priority order on every synced session. Deterministic. Auditable. Tactician proposes; you decide what reaches the plan.</p>
     </div>
+  </div>
 
-    <div class="features-grid reveal">
+  <!-- Scroll deck: the four cards advance one at a time; scroll-tour.js drives each card's figure. -->
+  <div class="sys-seq" id="sys-seq">
+   <div class="sys-stage" id="sys-stage">
+    <div class="container">
+     <div class="sys-grid">
+      <div class="sys-index" id="sys-index" aria-label="System cards">
+        <button type="button" data-i="0"><i><u></u></i>01 · Engine<span>Daily Decision Output</span></button>
+        <button type="button" data-i="1"><i><u></u></i>02 · Load<span>Fatigue &amp; Load Engine</span></button>
+        <button type="button" data-i="2"><i><u></u></i>03 · Trajectory<span>Race Fitness Projection</span></button>
+        <button type="button" data-i="3"><i><u></u></i>04 · Decisions<span>Training Decision Engine</span></button>
+      </div>
+    <div class="features-grid deck" id="sys-deck">
       <!-- Feature 01: Daily Decision Output -->
       <div class="feature">
         <div class="index">01 · Engine</div>
@@ -395,11 +452,11 @@
         <p>Today's session reflects what actually happened. Tactician reads completed workouts, checks them against the rules, and proposes one change to the prescription. Nothing moves until you slide to apply it.</p>
         <div class="frag">
           <div class="frag-pills">
-            <span class="frag-pill ok">Proceed</span>
-            <span class="frag-pill warn">Modify</span>
-            <span class="frag-pill warn">Reduce</span>
-            <span class="frag-pill warn">Push</span>
-            <span class="frag-pill">Rest</span>
+            <span class="frag-pill" data-c="v-go">Proceed</span>
+            <span class="frag-pill" data-c="v-warn">Modify</span>
+            <span class="frag-pill" data-c="v-warn">Reduce</span>
+            <span class="frag-pill" data-c="v-go">Push</span>
+            <span class="frag-pill" data-c="v-mono">Rest</span>
           </div>
         </div>
       </div>
@@ -408,13 +465,13 @@
       <div class="feature">
         <div class="index">02 · Load</div>
         <h3>Fatigue &amp; Load Engine</h3>
-        <p>Acute:chronic ratio, hard sessions per seven days, days since rest, volume against plan. The numbers you'd compute on paper, on every workout. Trail runs count their climb.</p>
+        <p>ACR (acute against chronic load), hard sessions per seven days, days since rest, volume against plan. The numbers you'd compute on paper, on every workout. Trail runs count their climb.</p>
         <div class="frag">
           <div class="frag-gauge">
-            <span class="v" style="color: var(--status-at-risk);">0.66</span>
+            <span class="v" id="sys-acr" style="color: var(--status-at-risk);">0.66</span>
             <span class="u">ACR · Push below 0.70 · Ceiling 1.50</span>
           </div>
-          <div class="frag-bar" aria-hidden="true"><i style="width: 44%; background: var(--status-at-risk);"></i><b style="position:absolute; left:46.7%; top:-4px; width:1px; height:12px; background: var(--text-dim);"></b><b style="position:absolute; right:0; top:-4px; width:1px; height:12px; background: var(--status-deviating);"></b></div>
+          <div class="frag-bar" aria-hidden="true"><i id="sys-acr-bar" style="width: 44%; background: var(--status-at-risk);"></i><b style="position:absolute; left:46.7%; top:-4px; width:1px; height:12px; background: var(--text-dim);"></b><b style="position:absolute; right:0; top:-4px; width:1px; height:12px; background: var(--status-deviating);"></b></div>
         </div>
       </div>
 
@@ -432,9 +489,9 @@
               <!-- plan as imported -->
               <path class="plan-line" d="M0 74 L40 68 L80 61 L120 55 L160 49 L200 43 L260 34 L300 26 L340 18 L380 12 L392 10"/>
               <!-- current plan, forward from NOW -->
-              <path class="fwd-line" d="M260 42 L300 36 L340 30 L380 24 L392 22"/>
+              <path class="fwd-line" pathLength="1" d="M260 42 L300 36 L340 30 L380 24 L392 22"/>
               <!-- executed -->
-              <path class="actual-line" d="M0 74 L40 70 L80 63 L120 60 L160 58 L200 51 L260 42"/>
+              <path class="actual-line" pathLength="1" d="M0 74 L40 70 L80 63 L120 60 L160 58 L200 51 L260 42"/>
               <line x1="260" y1="4" x2="260" y2="86" style="stroke: var(--text-primary)" stroke-width="1"/>
               <circle cx="260" cy="42" r="3" style="fill: var(--text-primary)"/>
               <line x1="392" y1="4" x2="392" y2="86" style="stroke: var(--text-dim)" stroke-width="1" stroke-dasharray="2 3"/>
@@ -463,48 +520,62 @@
         <h3>Training Decision Engine</h3>
         <p>Every day, one screen: what to do, why, and what changes if you defer. Every rule check is shown, passed or fired. Every accepted change is logged against the plan as imported.</p>
         <div class="frag">
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <div style="display: flex; gap: 10px; align-items: baseline;">
-              <span class="mono" style="font-size: 10px; color: var(--text-ghost); letter-spacing: 0.22em; min-width: 64px;">○ PASS</span>
-              <span style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);">Overload · ACR 0.66 ≤ 1.50</span>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: baseline;">
-              <span class="mono" style="font-size: 10px; color: var(--text-ghost); letter-spacing: 0.22em; min-width: 64px;">○ PASS</span>
-              <span style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);">Intensity stack · 1 hard / 7d</span>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: baseline;">
-              <span class="mono" style="font-size: 10px; color: var(--text-ghost); letter-spacing: 0.22em; min-width: 64px;">○ PASS</span>
-              <span style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted);">Recovery · 1 day since rest</span>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: baseline;">
-              <span class="mono" style="font-size: 10px; color: var(--status-at-risk); letter-spacing: 0.22em; min-width: 64px;">● FIRED</span>
-              <span style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-primary);">Undertraining · ACR &lt; 0.70</span>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: baseline;">
-              <span class="mono" style="font-size: 10px; color: var(--text-primary); letter-spacing: 0.22em; min-width: 64px;">■ PROPOSE</span>
-              <span style="font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-primary);">Long run · 11.0 → 12.5 mi</span>
-            </div>
-          </div>
+          <div class="tt" id="sys-tt" style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="tt-row" data-s="○ PASS" data-t="Overload · ACR 0.66 ≤ 1.50"><span class="s">○ PASS</span><span class="t">Overload · ACR 0.66 ≤ 1.50</span></div>
+            <div class="tt-row" data-s="○ PASS" data-t="Intensity stack · 1 hard / 7d"><span class="s">○ PASS</span><span class="t">Intensity stack · 1 hard / 7d</span></div>
+            <div class="tt-row" data-s="○ PASS" data-t="Recovery · 1 day since rest"><span class="s">○ PASS</span><span class="t">Recovery · 1 day since rest</span></div>
+            <div class="tt-row fired" data-s="● FIRED" data-t="Undertraining · ACR 0.66 &lt; 0.70"><span class="s">● FIRED</span><span class="t">Undertraining · ACR 0.66 &lt; 0.70</span></div>
+            <div class="tt-row prop" data-s="■ PROPOSE" data-t="Long run · 11.0 → 12.5 mi"><span class="s">■ PROPOSE</span><span class="t">Long run · 11.0 → 12.5 mi</span></div>
           </div>
         </div>
       </div>
 
     </div>
+     </div>
+    </div>
+   </div>
   </div>
 </section>
 
 <!-- ─────────────────────────  HOW IT WORKS  ─────────────────────────── -->
-<section class="section" id="how" data-screen-label="05 How It Works"
+<section class="section sec-b" id="how" data-screen-label="05 How It Works"
          style="border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
   <div class="container">
     <div class="sec-head reveal">
       <span class="t-eyebrow"><span class="dot"></span> Flow · 03</span>
       <h2 class="t-section-head" style="margin-top: 24px;">
-        Three inputs. One adaptive system.
+        Three inputs. <span class="t-mute">One adaptive system.</span>
       </h2>
       <p class="t-lede lede">
         No daily check-ins. No sliders asking how you feel. Connect once, train normally. Tactician reads what you ran.
       </p>
+    </div>
+
+    <!-- The stack: Tactician sits above the plan and reacts to what was run. -->
+    <div class="layers reveal" aria-label="How Tactician sits above your plan">
+      <div class="rail" aria-hidden="true"><span class="rail-lbl">Reacts to what you ran</span></div>
+      <div class="layer top">
+        <div class="lk"><span>Tactician · Decision layer</span><span>5 rules · deterministic</span></div>
+        <h4>Reads what you ran. Proposes the next session.</h4>
+        <p>Every synced run is checked against the rules. A proposal changes nothing until you slide to apply it.</p>
+        <div class="verbs"><span class="v-go">Proceed</span><span class="v-warn">Modify</span><span class="v-warn">Reduce</span><span class="v-go">Push</span><span class="v-mono">Rest</span></div>
+      </div>
+      <div class="link" aria-hidden="true"><span>Proposes <em>↓</em> you apply</span><span>Baseline <em>↑</em> intent</span></div>
+      <div class="layer">
+        <div class="lk"><span>Your plan · Baseline</span></div>
+        <h4>Bring the plan you have, or have Tactician build one.</h4>
+        <div class="sources">
+          <div class="src"><b>Import your plan</b><span>The block from your coach, or the one you already follow, as CSV.</span></div>
+          <div class="or">OR</div>
+          <div class="src"><b>Tactician builds it</b><span>From race distance, date and demonstrated fitness. Under two minutes.</span></div>
+        </div>
+      </div>
+      <div class="link" aria-hidden="true"><span>Graded against the plan <em>↑</em></span></div>
+      <div class="layer">
+        <div class="lk"><span>What you ran · Reality</span><span>Strava · auto sync</span></div>
+        <h4>Every run, graded against what was prescribed.</h4>
+        <p>The plan says what you meant to do. This layer says what happened, and it is the source of truth.</p>
+      </div>
     </div>
 
     <div class="how-grid">
@@ -563,12 +634,12 @@
 </section>
 
 <!-- ─────────────────────────  PRODUCT SHOWCASE  ─────────────────────────── -->
-<section class="section showcase" id="showcase" data-screen-label="06 Product">
+<section class="section showcase sec-a" id="showcase" data-screen-label="06 Product">
   <div class="container">
     <div class="sec-head reveal" style="max-width: 100%;">
       <span class="t-eyebrow" style="color: var(--text-muted);"><span class="dot"></span> Product · 04</span>
       <h2 class="t-section-head" style="margin-top: 24px; max-width: 24ch;">
-        Built like a flight deck. Not a feed.
+        Built like a flight deck. <span class="t-mute">Not a feed.</span>
       </h2>
     </div>
 
@@ -578,7 +649,7 @@
 </section>
 
 <!-- ─────────────────────────  FOUNDING ATHLETE OFFER  ─────────────────────────── -->
-<section class="section" id="founding" data-screen-label="07 Founding">
+<section class="section sec-b" id="founding" data-screen-label="07 Founding">
   <div class="container">
     <div class="offer-wrap">
       <div class="offer-left reveal">
@@ -595,7 +666,7 @@
           <li>
             <span class="ix">02</span>
             <span class="label">Direct feedback channel</span>
-            <span class="meta">Founders · Slack</span>
+            <span class="meta">Founders · Discord</span>
           </li>
           <li>
             <span class="ix">03</span>
@@ -640,11 +711,11 @@
 </section>
 
 <!-- ─────────────────────────  FINAL CTA  ─────────────────────────── -->
-<section class="section final" id="waitlist" data-screen-label="08 Waitlist">
+<section class="section final sec-a" id="waitlist" data-screen-label="08 Waitlist">
   <div class="container">
     <div class="final-head reveal">
       <span class="t-eyebrow"><span class="dot"></span> Waitlist · 06</span>
-      <h2 class="t-section-head" style="margin-top: 24px;">The plan is a baseline. What you ran decides the rest.</h2>
+      <h2 class="t-section-head" style="margin-top: 24px;">The plan is a baseline. <span class="t-mute">What you ran decides the rest.</span></h2>
       <p class="t-lede lede" style="max-width: 52ch;">
         Join the waitlist for early access to Tactician. A few emails before launch. No noise after.
       </p>
@@ -713,7 +784,7 @@
       <a href="https://www.instagram.com/tactician.run/" target="_blank" rel="noopener noreferrer">Instagram</a>
     </div>
     <div class="foot-meta">
-      <span>v1.1.2</span>
+      <span>v1.2.0</span>
       <div class="theme-toggle" id="theme-toggle" role="group" aria-label="Display mode">
         <button class="tt-opt" data-val="system">System</button>
         <button class="tt-opt" data-val="dark">Dark</button>
@@ -727,6 +798,8 @@
 <!-- Coded carousel for the product showcase. Compiled from showcase-carousel.jsx by
      `npm run compile`; edit the .jsx and recompile, never the .js. -->
 <script src="showcase-carousel.js"></script>
+<!-- Trajectory scroll + System deck. Plain JS, no dependency. -->
+<script src="scroll-tour.js" defer></script>
 
 <script>
   // ── Nav scroll state

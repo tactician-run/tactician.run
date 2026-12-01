@@ -1,53 +1,56 @@
-// showcase-carousel.jsx — coded tab carousel of the app's current screens.
+// showcase-carousel.jsx — coded tab carousel of the app's review screens and System.
 // Mounts into #carousel-root. Each screen is a web rebuild of the SwiftUI view it names
-// (CommandView, TrajectoryView, WeekReviewView, TactSystemView), styled by console.css.
+// (WeekReviewView, PhaseReviewView, RaceReviewView, TactSystemView), styled by console.css.
+// Command and Trajectory are shown live higher up the page (hero + scroll-tour.js), so the
+// carousel covers what happens after the runs: the review cadence, and the engine's status.
 // One sample athlete runs through every screen and through the hero, so no number
-// contradicts another: half marathon, goal 1:32:00, Sat 23 May, race Sun 14 Jun (T-22D),
-// week 9 of 12, ACR 0.66 after a short week, so UNDERTRAINING proposes a longer long run.
+// contradicts another: half marathon, goal 1:32:00, week 9 of 12, ACR 0.66 after a short
+// week, so UNDERTRAINING proposes a longer long run. The race review is that athlete's
+// previous block.
 
 (function () {
-  const { useState, useRef, useEffect } = React;
+  const { useState, useRef } = React;
 
   // ─── Tabs metadata ─────────────────────────────────────────────────
   const tabs = [
     {
       num: '01',
-      label: 'COMMAND',
-      tagline: "Today's directive.",
-      desc: "One verb, the rationale behind it, and today's session, priced in distance, time and load. The engine proposes; the plan changes only when you slide to apply. Try it.",
-      rows: [
-        { k: 'Directives', v: 'Proceed · Modify · Reduce · Push · Rest' },
-        { k: 'Commit', v: 'Slide to apply' },
-        { k: 'Decline', v: 'Keep plan' },
-      ],
-    },
-    {
-      num: '02',
-      label: 'TRAJECTORY',
-      tagline: 'The block, on one spine.',
-      desc: 'One time axis owns the screen. What you ran, the plan you are on now, and the plan as first built are three strokes, never recoloured. The verdict says whether the block has held or been rewritten. Every rewrite is a tick on the spine.',
-      rows: [
-        { k: 'Verdict', v: 'Intact · Diverged' },
-        { k: 'Projection', v: 'Goal-race finish' },
-        { k: 'Mutations', v: 'Logged, never silent' },
-      ],
-    },
-    {
-      num: '03',
       label: 'WEEK REVIEW',
       tagline: 'The week, graded.',
       desc: 'When the week closes it is graded against the plan you accepted. Four weighted categories, each with its own verdict, so the number visibly adds up. A missed session counts as zero, never as a blank. Then the week ahead, checked against the rules before it starts.',
       rows: [
         { k: 'Weights', v: 'Vol 40 · Long 20 · Quality 20 · Easy 20' },
         { k: 'Missed session', v: 'Counts 0' },
-        { k: 'Cadence', v: 'Week · Phase · Race' },
+        { k: 'Opens', v: 'Last session done, or 17:00' },
+      ],
+    },
+    {
+      num: '02',
+      label: 'PHASE REVIEW',
+      tagline: 'The phase, closed.',
+      desc: 'When a phase ends, the same four categories run across all of its weeks. Beside them, the reads only a block shows: how the long run progressed, how often easy runs held their ceiling, which weekday gets missed, and fitness at each end of the phase.',
+      rows: [
+        { k: 'Grading', v: 'Same weights as the week' },
+        { k: 'Closes', v: 'Last session done or passed' },
+        { k: 'Race phase', v: 'Reviewed as a race' },
+      ],
+    },
+    {
+      num: '03',
+      label: 'RACE REVIEW',
+      tagline: 'The race, against the goal.',
+      desc: 'Result against goal, and the goal against what the block supported on race eve, with the race kept out of its own evidence. How it was paced: halves, fade, heart-rate drift. Then the block\u2019s variances from plan, largest first. Stated, never claimed as causes.',
+      rows: [
+        { k: 'Verdict', v: 'Ahead · On · Behind goal' },
+        { k: 'On goal', v: 'Within 1%' },
+        { k: 'Causes', v: 'Never claimed' },
       ],
     },
     {
       num: '04',
       label: 'SYSTEM',
       tagline: 'Engine status.',
-      desc: 'The raw instruments, the inputs the engine is reading, and every rule in priority order with its threshold and live value. Nothing is hidden behind a score.',
+      desc: 'The raw instruments, the inputs Tactician reads, and every rule in priority order with its threshold and live value. Nothing is hidden behind a score.',
       rows: [
         { k: 'Rules', v: '4 daily + ramp' },
         { k: 'Inputs', v: 'Plan · Strava' },
@@ -56,7 +59,7 @@
     },
   ];
 
-  // ─── Shared atoms ─────────────────────────────────────────────────
+  // ─── Shared atoms  // ─── Shared atoms ─────────────────────────────────────────────────
   // Each screen is a module, not a phone: the one region of the app view that carries
   // its idea, on a raised card. Status reads from the colored verdict text alone.
   const Head = ({ l, r, rc = '' }) => (
@@ -67,131 +70,7 @@
   );
   const Foot = ({ children }) => <div className="tc-provenance">{children}</div>;
 
-  // ─── MODULE 01 — COMMAND (the decision plane) ─────────────────────
-  function CommandScreen() {
-    const ref = useRef(null);
-    useEffect(() => { if (window.tcBindConsole) window.tcBindConsole(ref.current); }, []);
-    return (
-      <div className="tc-module tc-console" data-state="proposed" ref={ref}>
-        <div className="tc-strip">
-          <span className="l">Directive<b data-when="proposed"> · Proposed</b><b data-when="applied"> · Adjusted</b></span>
-          <span className="r" data-eval-clock>EVAL 06:12:04<span className="tplus"> · T+00:00:00</span></span>
-        </div>
-        <div className="tc-hero">
-          <div className="tc-verb" data-when="proposed applied">PUSH</div>
-          <div className="tc-verb" data-when="kept">PROCEED</div>
-          <div className="tc-sub" data-when="proposed">Proposed: increase today’s stimulus.</div>
-          <div className="tc-sub" data-when="applied">Applied: increase today’s stimulus.</div>
-          <div className="tc-sub" data-when="kept">Proposal dismissed. Execute today as planned.</div>
-          <div className="tc-rationale" data-when="proposed applied">
-            <div className="lbl">RATIONALE</div>
-            <p>Acute load at <span className="num">0.66×</span> chronic after a short week. Long run extended <span className="num">1.5 mi</span>, inside the <span className="num">15%</span> weekly ramp.</p>
-          </div>
-        </div>
-        <div className="tc-session-row">
-          <div>
-            <div className="tc-session-title" data-when="proposed applied">Long run · <span className="num">12.5 mi</span></div>
-            <div className="tc-session-title" data-when="kept">Long run · <span className="num">11.0 mi</span></div>
-            <div className="tc-session-meta"><s data-when="proposed applied"><span className="num">11.0 mi</span></s><span data-when="proposed applied"> · </span><span className="num">8:20/mi</span> · Wk <span className="num">9/12</span></div>
-          </div>
-          <span className="tc-session-delta warn" data-when="proposed applied">+14 TSS</span>
-          <span className="tc-session-delta" data-when="kept">Plan kept</span>
-        </div>
-        <div className="tc-commit">
-          <div data-when="proposed applied">
-            <div className="tc-slide" data-slide data-phase="idle">
-              <span className="fill" aria-hidden="true"></span>
-              <span className="track-lbl" data-track-lbl><span className="glyph" aria-hidden="true"></span><span className="txt">Slide to apply</span></span>
-              <button type="button" className="tc-thumb" aria-label="Slide to apply the proposal. Press Enter to apply."><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 1.5 6.5 6 2 10.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square"/></svg><svg className="check" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.6 8.2 10.5 1.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square"/></svg></button>
-            </div>
-          </div>
-          <div data-when="proposed">
-            <div className="tc-secondary">
-              <button type="button" className="why" data-panel="why" aria-expanded="false">Why</button>
-              <button type="button" className="adj" data-panel="adjust" aria-expanded="false">Adjust</button>
-              <button type="button" className="def" data-keep>Keep plan</button>
-            </div>
-            <div className="tc-why-panel" data-panel-body="why" hidden>
-              <div><span>Overload · ACR 0.66 ≤ 1.50</span><span className="pass">Pass</span></div>
-              <div><span>Intensity stack · 1 hard / 7d</span><span className="pass">Pass</span></div>
-              <div><span>Recovery · 1 day since rest</span><span className="pass">Pass</span></div>
-              <div><span>Undertraining · ACR 0.66 &lt; 0.70</span><span className="fired">Fired</span></div>
-            </div>
-            <div className="tc-why-panel" data-panel-body="adjust" hidden>
-              <div><span>Keep · 11.0 mi</span><span>ACR 0.68</span></div>
-              <div><span>Proposed · 12.5 mi</span><span>ACR 0.71</span></div>
-              <div><span>Longer · 13.2 mi</span><span className="pass">35% long-run cap</span></div>
-              <div><span>Rest</span><span>ACR 0.61</span></div>
-            </div>
-          </div>
-          <button type="button" className="tc-replay" data-replay data-when="applied kept">↺ Replay proposal</button>
-        </div>
-        <Foot>Deterministic engine v1.4 · No AI in decision path</Foot>
-      </div>
-    );
-  }
-
-  // ─── MODULE 02 — TRAJECTORY (spine + verdict) ─────────────────────
-  // Spine geometry in the app's own 393×132 coordinate space. 12 weeks across x 8→385.
-  const wx = w => 8 + (w - 1) * (377 / 11);
-  const executed = [[1, 86], [2, 80], [3, 74], [4, 84], [5, 70], [6, 64], [7, 76], [8, 70], [9, 66]];
-  const imported = [[1, 86], [2, 80], [3, 74], [4, 82], [5, 68], [6, 60], [7, 52], [8, 62], [9, 46], [10, 40], [11, 58], [12, 78]];
-  const current  = [[9, 66], [10, 56], [11, 66], [12, 80]];
-  const pts = a => a.map(([w, y]) => `${wx(w).toFixed(1)} ${y}`).join(' L');
-  const bandPath = () => 'M' + pts(imported.filter(([w]) => w >= 9)) + ' L' + pts([...current].reverse()) + ' Z';
-
-  function TrajectoryScreen() {
-    return (
-      <div className="tc-module">
-        <ModHead l="Trajectory · Block 12W" r="Wk 9/12 · T-22D" />
-        <div className="tc-spine">
-          <div className="tc-phases">
-            <div className="done" style={{ flex: 4 }}><i></i><span>BASE</span></div>
-            <div className="cur" style={{ flex: 5, '--p': '80%' }}><i></i><span>BUILD</span></div>
-            <div style={{ flex: 1.4 }}><i></i><span>PEAK</span></div>
-            <div style={{ flex: 1.4 }}><i></i><span>TAPER</span></div>
-          </div>
-          <svg viewBox="0 0 393 132" aria-label="Load spine: executed, current plan and plan as imported">
-            <defs>
-              <linearGradient id="tcExecGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" style={{ stopColor: 'var(--text-primary)', stopOpacity: 0.16 }} />
-                <stop offset="100%" style={{ stopColor: 'var(--text-primary)', stopOpacity: 0 }} />
-              </linearGradient>
-            </defs>
-            <line x1="0" y1="108" x2="393" y2="108" style={{ stroke: 'var(--border)' }} strokeWidth="1" />
-            <path d={'M' + pts(executed) + ` L${wx(9).toFixed(1)} 108 L${wx(1).toFixed(1)} 108 Z`} fill="url(#tcExecGrad)" />
-            <path d={bandPath()} style={{ fill: 'var(--status-at-risk)', fillOpacity: 0.1 }} />
-            <path d={'M' + pts(imported)} fill="none" style={{ stroke: 'var(--text-ghost)' }} strokeWidth="1" strokeDasharray="3 3" />
-            <path d={'M' + pts(current)} fill="none" style={{ stroke: 'var(--status-at-risk)' }} strokeWidth="1.25" />
-            <path d={'M' + pts(executed)} fill="none" style={{ stroke: 'var(--text-primary)' }} strokeWidth="1.6" strokeLinejoin="round" />
-            {[7, 8].map(w => <rect key={w} x={wx(w) - 0.75} y="112" width="1.5" height="7" style={{ fill: 'var(--status-at-risk)' }} />)}
-            <line x1={wx(9)} y1="8" x2={wx(9)} y2="126" style={{ stroke: 'var(--text-primary)' }} strokeWidth="1" />
-            <circle cx={wx(9)} cy="66" r="2.8" style={{ fill: 'var(--text-primary)' }} />
-            <line x1="385" y1="8" x2="385" y2="126" style={{ stroke: 'var(--text-dim)' }} strokeWidth="1" strokeDasharray="2 3" />
-            <rect x="381.5" y="76.5" width="7" height="7" style={{ fill: 'var(--status-at-risk)' }} />
-          </svg>
-          <div className="tc-legend">
-            <span><i className="ex"></i>EXECUTED</span>
-            <span><i className="cp"></i>CURRENT PLAN</span>
-            <span><i className="im"></i>AS IMPORTED</span>
-            <span><i className="mu"></i>MUTATION</span>
-          </div>
-        </div>
-        <div className="tc-verdict">
-          <div className="word">DIVERGED</div>
-          <div className="line">Weeks 7–8 re-anchored on executed volume. Taper and race week untouched.</div>
-        </div>
-        <div className="tc-thirds verdict-triple">
-          <div><span className="k">Plan drift</span><span className="v warn">−6.2%</span></div>
-          <div><span className="k">Projected</span><span className="v">1:33:40</span></div>
-          <div><span className="k">ACR</span><span className="v warn">0.66</span></div>
-        </div>
-        <Foot>2 mutations · Ramp ceiling · Every one logged</Foot>
-      </div>
-    );
-  }
-
-  // ─── MODULE 03 — WEEK REVIEW (verdict + categories) ───────────────
+  // ─── MODULE 01 — WEEK REVIEW (verdict + categories) ───────────────
   function ReviewScreen() {
     return (
       <div className="tc-module">
@@ -214,14 +93,76 @@
     );
   }
 
+  // ─── MODULE 02 — PHASE REVIEW (verdict + categories + block reads) ─
+  // Base, weeks 1–4: 91.9 of 92.6 mi run, one tempo missed (counts 0), so quality reads 75%.
+  // Weighted 0.4·99 + 0.2·100 + 0.2·75 + 0.2·97 = 94, inside the 90–105 ON TARGET band.
+  function PhaseScreen() {
+    return (
+      <div className="tc-module">
+        <ModHead l="Phase review · Base" r="Wk 1–4" />
+        <div className="tc-verdict" style={{ paddingTop: 18 }}>
+          <div className="word ok">ON TARGET</div>
+          <div className="line">Volume and long runs held. One tempo missed, in week 4.</div>
+        </div>
+        <div className="tc-region tc-cats-wrap">
+          <Head l="Categories" r="94% weighted" />
+          <div className="tc-cats">
+            <div><span className="n">Volume<small>×0.4</small></span><span className="p">99%</span><span className="w ok">ON TARGET</span></div>
+            <div><span className="n">Long run<small>×0.2</small></span><span className="p">100%</span><span className="w ok">ON TARGET</span></div>
+            <div><span className="n">Quality<small>×0.2</small></span><span className="p">75%</span><span className="w warn">SLIGHTLY UNDER</span></div>
+            <div><span className="n">Easy runs<small>×0.2</small></span><span className="p">97%</span><span className="w ok">ON TARGET</span></div>
+          </div>
+        </div>
+        <div className="tc-region" style={{ borderTop: '1px solid var(--border-soft)' }}>
+          <Head l="Block reads" r="Base" />
+          <div className="tc-kv">
+            <div><span>Long run</span><span className="v">8.0 → 10.0 mi</span></div>
+            <div><span>Easy runs under ceiling</span><span className="v">11 of 12</span></div>
+            <div><span>Missed by weekday</span><span className="v warn">Tue · 1</span></div>
+            <div><span>Fitness · 5K-eq</span><span className="v">19:20 → 19:05</span></div>
+          </div>
+        </div>
+        <Foot>Next · Build phase · Wk 5–9</Foot>
+      </div>
+    );
+  }
+
+  // ─── MODULE 03 — RACE REVIEW (result, pacing, block variances) ────
+  // Previous block: goal 1:35:00, ran 1:35:12. 12 s is 0.2% of the goal, inside 1%: ON GOAL.
+  function RaceScreen() {
+    return (
+      <div className="tc-module">
+        <ModHead l="Race review · Half marathon" r="Previous block" />
+        <div className="tc-verdict" style={{ paddingTop: 18 }}>
+          <div className="word ok">ON GOAL</div>
+          <div className="line">1:35:12 against a 1:35:00 goal. Race-eve projection 1:35:40.</div>
+        </div>
+        <div className="tc-thirds verdict-triple">
+          <div><span className="k">1st half</span><span className="v">47:22</span></div>
+          <div><span className="k">2nd half</span><span className="v">47:50</span></div>
+          <div><span className="k">HR drift</span><span className="v">+4%</span></div>
+        </div>
+        <div className="tc-region" style={{ borderTop: '1px solid var(--border-soft)' }}>
+          <Head l="Block variances" r="Largest first" />
+          <div className="tc-kv">
+            <div><span>Volume vs plan</span><span className="v warn">−9%</span></div>
+            <div><span>Long runs</span><span className="v warn">5 of 6</span></div>
+            <div><span>Quality sessions</span><span className="v">11 of 11</span></div>
+          </div>
+        </div>
+        <Foot>Stated as variances · Never claimed as causes</Foot>
+      </div>
+    );
+  }
+
   // ─── MODULE 04 — SYSTEM (gauge + rules) ───────────────────────────
   function SystemScreen() {
     const rules = [
       { n: 'Overload protection', t: 'ACR ≤ 1.50', c: '0.66' },
-      { n: 'Intensity stack', t: '≤ 3 hard / 7d', c: '1' },
-      { n: 'Recovery enforcement', t: 'Rest ≤ 6d', c: '1d' },
+      { n: 'Intensity stack', t: '< 3 hard / 7d', c: '1' },
+      { n: 'Recovery enforcement', t: '< 6d active', c: '1d' },
       { n: 'Undertraining push', t: 'ACR ≥ 0.70', c: '0.66', fired: true },
-      { n: 'Default proceed', t: 'Fallback', c: '--' },
+      { n: 'Ramp enforcement', t: '≤ 15% / wk', c: '+9%' },
     ];
     return (
       <div className="tc-module">
@@ -250,7 +191,7 @@
     );
   }
 
-  const screens = [CommandScreen, TrajectoryScreen, ReviewScreen, SystemScreen];
+  const screens = [ReviewScreen, PhaseScreen, RaceScreen, SystemScreen];
 
   // ─── Carousel shell — WAI-ARIA tabs ───────────────────────────────
   function Carousel() {
@@ -273,7 +214,7 @@
 
     return (
       <div>
-        <div className="cx-tabs" role="tablist" aria-label="Tactician screens" onKeyDown={onKey}>
+        <div className="cx-tabs" role="tablist" aria-label="Tactician reviews and system" onKeyDown={onKey}>
           {tabs.map((t, i) => (
             <button
               key={t.num}
