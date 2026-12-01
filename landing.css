@@ -2058,35 +2058,6 @@ body { background: var(--sec-a); }
   .sys-index button span { display: block; font-family: var(--font-ui); font-size: 18px; font-weight: 600; letter-spacing: -0.02em; text-transform: none; }
 }
 
-/* ── Flow: Tactician as the decision layer above the plan ──── */
-.layers { position: relative; margin-top: clamp(40px, 5vw, 64px); padding-left: 44px; max-width: 920px; }
-.layer { border: 1px solid var(--border); padding: clamp(18px, 2.4vw, 28px); background: var(--sec-a); }
-.layer.top { border-color: var(--text-primary); }
-.layer .lk { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-dim); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.layer h4 { text-transform: none; font-family: var(--font-ui); font-size: clamp(20px, 2.2vw, 28px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin: 12px 0 6px; color: var(--text-primary); }
-.layer p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--text-muted); max-width: 56ch; }
-.layer .verbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-.layer .verbs span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; border: 1px solid currentColor; padding: 5px 8px; }
-.sources { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: stretch; margin-top: 16px; }
-.sources .src { border: 1px solid var(--border-soft); padding: 14px; }
-.sources .src b { display: block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-primary); }
-.sources .src span { display: block; font-size: 13px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
-.sources .or { align-self: center; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; color: var(--text-dim); }
-.link { display: flex; justify-content: center; gap: clamp(16px, 6vw, 64px); padding: 14px 0; }
-.link span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
-.link span::before { content: ""; width: 1px; height: 22px; background: var(--text-primary); }
-.link span em { font-style: normal; color: var(--text-primary); }
-.rail { position: absolute; left: 0; top: 0; bottom: 0; width: 28px; }
-.rail::before { content: ""; position: absolute; left: 13px; top: 12px; bottom: 28px; width: 1px; background: var(--status-on-track); }
-.rail::after { content: ""; position: absolute; left: 9px; top: 6px; border: 4.5px solid transparent; border-bottom: 7px solid var(--status-on-track); border-top: 0; }
-.rail-lbl { position: absolute; left: 13.5px; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); white-space: nowrap; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--status-on-track); background: var(--sec-b); padding: 4px 8px; }
-@media (max-width: 600px) {
-  .sources { grid-template-columns: minmax(0, 1fr); }
-  .sources .or { justify-self: center; }
-  .link { flex-direction: column; align-items: center; gap: 8px; }
-  .layers { padding-left: 36px; }
-}
-
 /* ── Reduced motion: no pinning, final states shown ───────── */
 @media (prefers-reduced-motion: reduce) {
   .tj-seq, .sys-seq { height: auto; }
@@ -2103,4 +2074,76 @@ body { background: var(--sec-a); }
   .features-grid.deck { grid-template-columns: 1fr; }
   .deck .feature:nth-child(2n) { border-left: 0 !important; }
   .deck .feature:nth-child(n+2) { border-top: 1px solid var(--border) !important; }
+}
+
+/* ── v1.2.0 review pass (mobile): hero text-only, Flow diagram, founding card, spacing ── */
+/* hero: text only now that the card lives in Flow step 3 */
+.hero-grid { grid-template-columns: minmax(0, 1fr); }
+.hero-text { max-width: 880px; }
+/* tighter rhythm: smaller section gap, no extra padding after the pinned scroll sections */
+html:root { --section-gap: clamp(44px, 5vw, 80px); }
+body #trajectory, body #system { padding-bottom: 0; }
+body .section.final { padding-top: var(--section-gap); padding-bottom: calc(var(--section-gap) * 1.25); }
+body .sys-seq { margin-top: 8px; }
+@media (max-width: 899px) {
+  body .sys-stage { padding-top: 80px; }
+  body .sys-seq { margin-top: -72px; }
+  body .tj-stage { align-items: flex-start; padding-top: 80px; }
+  body .tj-seq { margin-top: -84px; }
+}
+/* founding card: the price leads, descriptors sit small and muted */
+body .founding-rate .fr-price .amt { font-size: clamp(52px, 6.4vw, 84px); }
+body .founding-rate .fr-price { flex-wrap: nowrap; }
+body .founding-rate .fr-price .per { white-space: nowrap; }
+body .founding-rate .fr-list li { gap: 16px; }
+body .founding-rate .fr-list li .k { flex: none; }
+body .founding-rate .fr-list li .v { text-align: right; }
+body .founding-rate .fr-headline { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--text-muted); line-height: 1.4; max-width: none; margin: 8px 0 20px; }
+/* positioning strip on phones: three stats in one ruled row, no orphan */
+@media (max-width: 760px) {
+  body .positioning-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 0; align-items: start; }
+  body .positioning-stat { padding: 0 12px; border-left: 1px solid var(--border); }
+  body .positioning-stat:nth-child(2) { padding-left: 0; border-left: 0; }
+  body .positioning-stat .k { letter-spacing: 0.14em; }
+}
+/* step 3 holds the live directive card */
+.tc-in-step.tc-module { max-width: none; margin: auto 0 0 0; }
+.how-step .tc-in-step { margin-top: 24px; }
+#how .how-grid { align-items: start; }
+#how .how-step .step-block { margin-top: 24px; }
+/* Flow diagram: two ways in, one decision layer */
+.fl { max-width: 720px; margin: clamp(32px, 5vw, 64px) auto clamp(40px, 5vw, 72px); text-align: center; }
+.fl-cards { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(14px, 4vw, 48px); align-items: start; }
+.fl-col { margin: 0; }
+.fl-drop { margin-top: 0; }
+.fl-card { background: var(--sec-a); border: 1px solid var(--border); text-align: left; padding-bottom: 12px; }
+.fl-hd { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
+.fl-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px; padding: 8px 12px 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--text-dim); white-space: nowrap; }
+.fl-row span:last-child { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.fl-ft { margin: 12px 12px 0; padding-top: 10px; border-top: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--status-on-track); }
+.fl-btn { margin: 12px 12px 0; padding: 9px 10px; border-radius: var(--radius-control); background: var(--bg-active); color: var(--text-on-active); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
+.fl-col figcaption { margin-top: 16px; }
+.fl-col figcaption b { display: block; font-family: var(--font-ui); font-size: clamp(16px, 2vw, 22px); font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
+.fl-col figcaption span { display: block; margin-top: 4px; font-size: 13px; color: var(--text-muted); }
+.fl-join { width: calc(50% + clamp(14px, 4vw, 48px) / 2); height: 44px; margin: 14px auto 0; display: grid; grid-template-columns: 1fr 1fr; }
+.fl-join i:first-child { border-left: 1px solid var(--text-primary); border-bottom: 1px solid var(--text-primary); border-bottom-left-radius: 20px; }
+.fl-join i:last-child { border-right: 1px solid var(--text-primary); border-bottom: 1px solid var(--text-primary); border-bottom-right-radius: 20px; }
+.fl-stem { width: 1px; height: 22px; margin: 0 auto; background: var(--text-primary); }
+.fl-pill { display: inline-flex; align-items: baseline; gap: 12px; background: var(--bg-active); color: var(--text-on-active); border-radius: 999px; padding: 15px 28px; font-family: var(--font-ui); font-size: clamp(18px, 2.2vw, 24px); font-weight: 600; letter-spacing: -0.02em; }
+.fl-pill { align-items: center; }
+.fl-glyph { width: 22px; height: 22px; border: 1px solid currentColor; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.fl-glyph::after { content: ""; width: 7px; height: 7px; background: currentColor; }
+.fl-name { margin-left: -2px; }
+@media (max-width: 600px) { .fl-pill { padding: 13px 20px; gap: 10px; } .fl-pill small { letter-spacing: 0.12em; } }
+.fl-pill small { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6; }
+.fl-feed { position: relative; height: 56px; }
+.fl-feed i { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--status-on-track); }
+.fl-feed i::before { content: ""; position: absolute; left: -4px; top: 0; border: 4.5px solid transparent; border-bottom: 7px solid var(--status-on-track); border-top: 0; }
+.fl-feed span { position: absolute; left: calc(50% + 14px); top: 50%; transform: translateY(-50%); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--status-on-track); white-space: nowrap; }
+.fl-src { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 999px; padding: 11px 20px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-primary); background: var(--sec-a); }
+.fl-src-sub { color: var(--text-dim); margin-left: -2px; }
+.fl-src b { width: 7px; height: 7px; border-radius: 50%; background: var(--status-on-track); }
+@media (max-width: 600px) {
+  .fl-row { font-size: 10px; padding-inline: 10px; }
+  .fl-hd { padding-inline: 10px; }
 }

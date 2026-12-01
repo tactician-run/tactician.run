@@ -58,12 +58,12 @@
     // Inputs only. Each step is one synced run and the next session it decides.
     const STEPS = [
       { run: { d: 'SUN', t: 'Long run · 8.0 mi', c: 99 }, dd: 'TUE', acr: 1.02, hard: 1, rest: 2, today: { type: 'Tempo', mi: 5.0, hard: true }, wk: OK },
-      { run: { d: 'TUE', t: 'Tempo · 6.0 mi', c: 98 }, dd: 'THU', acr: 1.05, hard: 2, rest: 3, today: { type: 'Intervals', mi: 6.0, hard: true }, wk: OK },
+      { run: { d: 'TUE', t: 'Tempo · 6.0 mi', c: 98 }, dd: 'THU', acr: 1.05, hard: 2, rest: 6, today: { type: 'Intervals', mi: 6.0, hard: true }, wk: OK },
       { run: { d: 'THU', t: 'Intervals 6×800 · 6.0 mi', c: 102 }, dd: 'SAT', acr: 1.04, hard: 3, rest: 4, today: { type: 'Tempo', mi: 6.0, hard: true }, wk: OK },
       { run: { d: 'TUE', t: 'Tempo · missed', c: 0 }, dd: 'THU', acr: 0.86, hard: 1, rest: 1, today: { type: 'Easy run', mi: 5.0, hard: false }, wk: OK },
       { run: { d: 'SUN', t: 'Long run · 10.0 mi', c: 101 }, dd: 'TUE', acr: 1.10, hard: 2, rest: 3, today: { type: 'Steady run', mi: 7.0, hard: false }, wk: OK },
       { run: { d: 'THU', t: 'Threshold · 7.0 mi', c: 108 }, dd: 'FRI', acr: 1.54, hard: 2, rest: 4, today: { type: 'Steady run', mi: 8.0, hard: false }, wk: OK },
-      { run: { d: 'SAT', t: 'Easy · 4.0 of 5.0 mi', c: 80 }, dd: 'SUN', acr: 0.88, hard: 1, rest: 6, today: { type: 'Long run', mi: 10.0, hard: false }, wk: { plan: 32.7, ran: 24.7, ahead: 29.3 } },
+      { run: { d: 'SAT', t: 'Easy · missed', c: 0 }, dd: 'SUN', acr: 0.88, hard: 1, rest: 1, today: { type: 'Long run', mi: 10.0, hard: false }, wk: { plan: 32.7, ran: 24.7, ahead: 29.3 } },
       { run: { d: 'TUE', t: 'Intervals 6×1K · 6.0 mi', c: 97 }, dd: 'THU', acr: 0.97, hard: 1, rest: 2, today: { type: 'Tempo', mi: 6.0, hard: true }, wk: RAMPED },
       { run: { d: 'THU', t: 'Work reps · 6.0 mi', c: 100 }, dd: 'SUN', acr: 0.66, hard: 1, rest: 2, today: { type: 'Long run', mi: 11.0, hard: false }, wk: RAMPED },
     ];
@@ -129,7 +129,7 @@
         const r = STEPS[k].run, row = document.createElement('div');
         row.className = 'tj-run' + (k === i - 1 && fwd && animate ? ' new' : '');
         const d = document.createElement('span'); d.className = 'd'; d.textContent = `W${k + 1} ${r.d}`;
-        const tt = document.createElement('span'); tt.textContent = r.t;
+        const tt = document.createElement('span'); tt.textContent = r.t; if (r.c === 0) tt.style.color = 'var(--status-deviating)';
         const c = document.createElement('span'); c.className = 'c';
         c.textContent = r.c === 0 ? 'MISSED' : r.c + '%';
         c.style.color = r.c === 0 ? 'var(--status-deviating)' : (r.c > 105 || r.c < 90) ? 'var(--status-at-risk)' : 'var(--text-primary)';
@@ -173,7 +173,6 @@
     const exeLine = deck.querySelector('.actual-line'), fwdLine = deck.querySelector('.fwd-line');
     const band = deck.querySelector('.frag-sparkline path[style*="fill-opacity: 0.10"]');
     const rows = Array.from(deck.querySelectorAll('.tt-row'));
-    const TOTAL = rows.reduce((n, r) => n + r.dataset.s.length + r.dataset.t.length, 0);
     const caret = document.createElement('span'); caret.className = 'tt-caret';
     let litDone = false;
 
@@ -196,25 +195,34 @@
       exeLine.style.strokeDashoffset = String(1 - d); fwdLine.style.strokeDashoffset = String(1 - fwd);
       if (band) band.style.opacity = fwd;
     }
-    // 04: the rule checks type out; the fired rule flashes once when its line completes.
+    // 04: the other checks stay put. Only the rule that changes animates: its passing line
+    // deletes back, the fired line types in, and the proposal appears once it lands.
+    const tRow = rows.find(r => r.dataset.t.indexOf('Undertraining') === 0);
+    const pRow = rows.find(r => r.classList.contains('prop'));
+    const OLD_S = '○ ···', OLD_T = 'Undertraining · evaluating';
     function teletype(k) {
-      let left = Math.round(clamp(k / 0.85, 0, 1) * TOTAL);
       caret.remove();
-      let placed = false;
-      rows.forEach(r => {
-        const S = r.dataset.s, X = r.dataset.t, sEl = r.querySelector('.s'), tEl = r.querySelector('.t');
-        const ns = Math.min(left, S.length); left -= ns;
-        const nt = Math.min(left, X.length); left -= nt;
-        sEl.textContent = S.slice(0, ns); tEl.textContent = X.slice(0, nt);
-        const done = ns === S.length && nt === X.length;
-        if (!placed && !done) { (ns === S.length ? tEl : sEl).appendChild(caret); placed = true; r.style.visibility = 'visible'; }
-        else r.style.visibility = ns > 0 ? 'visible' : 'hidden';
-      });
-      if (!placed) rows[rows.length - 1].querySelector('.t').appendChild(caret);
-      const fired = rows.find(r => r.classList.contains('fired'));
-      const firedDone = fired.querySelector('.t').textContent === fired.dataset.t;
-      if (firedDone && !litDone && !RM) { fired.classList.add('lit'); litDone = true; }
-      if (!firedDone) { fired.classList.remove('lit'); litDone = false; }
+      const sEl = tRow.querySelector('.s'), tEl = tRow.querySelector('.t');
+      const NEW_S = tRow.dataset.s, NEW_T = tRow.dataset.t;
+      const del = clamp(k / 0.3, 0, 1), typ = clamp((k - 0.38) / 0.42, 0, 1);
+      let fired = false;
+      if (typ === 0) {
+        const n = Math.round((1 - del) * (OLD_S.length + OLD_T.length));
+        const nt = Math.max(0, n - OLD_S.length), ns = Math.min(n, OLD_S.length);
+        tEl.textContent = OLD_T.slice(0, nt); sEl.textContent = OLD_S.slice(0, nt > 0 ? OLD_S.length : ns);
+        if (del > 0) (nt > 0 ? tEl : sEl).appendChild(caret);
+      } else {
+        const n = Math.round(typ * (NEW_S.length + NEW_T.length));
+        sEl.textContent = NEW_S.slice(0, Math.min(n, NEW_S.length));
+        tEl.textContent = NEW_T.slice(0, Math.max(0, n - NEW_S.length));
+        fired = n >= NEW_S.length;
+        if (typ < 1) (n < NEW_S.length ? sEl : tEl).appendChild(caret);
+      }
+      tRow.classList.toggle('fired', fired);
+      const done = typ >= 1;
+      pRow.style.visibility = done ? 'visible' : 'hidden';
+      if (done && !litDone && !RM) { tRow.classList.add('lit'); litDone = true; }
+      if (!done) { tRow.classList.remove('lit'); litDone = false; }
     }
 
     function update() {

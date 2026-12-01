@@ -15,6 +15,17 @@
   const tabs = [
     {
       num: '01',
+      label: 'RUN REVIEW',
+      tagline: 'The session, graded.',
+      desc: 'Every synced run is graded against what was prescribed, as one number: compliance to prescription. Volume and intensity are weighted and shown, so the number visibly adds up. A run without enough data reads NO SCORE, never a filler number.',
+      rows: [
+        { k: 'Weights', v: 'Volume 60 · Intensity 40' },
+        { k: 'Over 105%', v: 'Overreached' },
+        { k: 'No basis', v: 'NO SCORE' },
+      ],
+    },
+    {
+      num: '02',
       label: 'WEEK REVIEW',
       tagline: 'The week, graded.',
       desc: 'When the week closes it is graded against the plan you accepted. Four weighted categories, each with its own verdict, so the number visibly adds up. A missed session counts as zero, never as a blank. Then the week ahead, checked against the rules before it starts.',
@@ -25,7 +36,7 @@
       ],
     },
     {
-      num: '02',
+      num: '03',
       label: 'PHASE REVIEW',
       tagline: 'The phase, closed.',
       desc: 'When a phase ends, the same four categories run across all of its weeks. Beside them, the reads only a block shows: how the long run progressed, how often easy runs held their ceiling, which weekday gets missed, and fitness at each end of the phase.',
@@ -36,7 +47,7 @@
       ],
     },
     {
-      num: '03',
+      num: '04',
       label: 'RACE REVIEW',
       tagline: 'The race, against the goal.',
       desc: 'Result against goal, and the goal against what the block supported on race eve, with the race kept out of its own evidence. How it was paced: halves, fade, heart-rate drift. Then the block\u2019s variances from plan, largest first. Stated, never claimed as causes.',
@@ -46,20 +57,9 @@
         { k: 'Causes', v: 'Never claimed' },
       ],
     },
-    {
-      num: '04',
-      label: 'SYSTEM',
-      tagline: 'Engine status.',
-      desc: 'The raw instruments, the inputs Tactician reads, and every rule in priority order with its threshold and live value. Nothing is hidden behind a score.',
-      rows: [
-        { k: 'Rules', v: '4 daily + ramp' },
-        { k: 'Inputs', v: 'Plan · Strava' },
-        { k: 'AI in decision path', v: 'None' },
-      ],
-    },
   ];
 
-  // ─── Shared atoms  // ─── Shared atoms ─────────────────────────────────────────────────
+  // ─── Shared atoms ─────────────────────────────────────────────────
   // Each screen is a module, not a phone: the one region of the app view that carries
   // its idea, on a raised card. Status reads from the colored verdict text alone.
   const Head = ({ l, r, rc = '' }) => (
@@ -70,7 +70,37 @@
   );
   const Foot = ({ children }) => <div className="tc-provenance">{children}</div>;
 
-  // ─── MODULE 01 — WEEK REVIEW (verdict + categories) ───────────────
+  // ─── MODULE 01 — RUN REVIEW (one metric: compliance to prescription) ─
+  // Week 9 Thursday work reps, the run the scroll section ends on. Volume 100% and
+  // intensity 101%, weighted 0.6 / 0.4, read 100: inside the 90–105 band.
+  function RunScreen() {
+    return (
+      <div className="tc-module">
+        <ModHead l="Run review · Work reps" r="Wk 9 · Thu" />
+        <div className="tc-verdict" style={{ paddingTop: 18 }}>
+          <div className="word ok">ON TARGET</div>
+          <div className="line">Six reps inside the prescribed pace. Distance as written.</div>
+        </div>
+        <div className="tc-thirds verdict-triple">
+          <div><span className="k">Compliance</span><span className="v">100%</span></div>
+          <div><span className="k">Vol ×0.6</span><span className="v">100%</span></div>
+          <div><span className="k">Pace ×0.4</span><span className="v">101%</span></div>
+        </div>
+        <div className="tc-region" style={{ borderTop: '1px solid var(--border-soft)' }}>
+          <Head l="Reps" r="6 × 1K" />
+          <div className="tc-kv">
+            <div><span>Prescribed</span><span className="v">5:55 /mi</span></div>
+            <div><span>Average</span><span className="v">5:53 /mi</span></div>
+            <div><span>Fastest · slowest</span><span className="v">5:49 · 5:58</span></div>
+            <div><span>Distance</span><span className="v">6.0 of 6.0 mi</span></div>
+          </div>
+        </div>
+        <Foot>Next session · Long run 11.0 → 12.5 mi · Proposed</Foot>
+      </div>
+    );
+  }
+
+  // ─── MODULE 02 — WEEK REVIEW (verdict + categories) ───────────────
   function ReviewScreen() {
     return (
       <div className="tc-module">
@@ -93,7 +123,7 @@
     );
   }
 
-  // ─── MODULE 02 — PHASE REVIEW (verdict + categories + block reads) ─
+  // ─── MODULE 03 — PHASE REVIEW (verdict + categories + block reads) ─
   // Base, weeks 1–4: 91.9 of 92.6 mi run, one tempo missed (counts 0), so quality reads 75%.
   // Weighted 0.4·99 + 0.2·100 + 0.2·75 + 0.2·97 = 94, inside the 90–105 ON TARGET band.
   function PhaseScreen() {
@@ -127,7 +157,7 @@
     );
   }
 
-  // ─── MODULE 03 — RACE REVIEW (result, pacing, block variances) ────
+  // ─── MODULE 04 — RACE REVIEW (result, pacing, block variances) ────
   // Previous block: goal 1:35:00, ran 1:35:12. 12 s is 0.2% of the goal, inside 1%: ON GOAL.
   function RaceScreen() {
     return (
@@ -191,7 +221,7 @@
     );
   }
 
-  const screens = [ReviewScreen, PhaseScreen, RaceScreen, SystemScreen];
+  const screens = [RunScreen, ReviewScreen, PhaseScreen, RaceScreen];
 
   // ─── Carousel shell — WAI-ARIA tabs ───────────────────────────────
   function Carousel() {
@@ -214,7 +244,7 @@
 
     return (
       <div>
-        <div className="cx-tabs" role="tablist" aria-label="Tactician reviews and system" onKeyDown={onKey}>
+        <div className="cx-tabs" role="tablist" aria-label="Tactician reviews" onKeyDown={onKey}>
           {tabs.map((t, i) => (
             <button
               key={t.num}

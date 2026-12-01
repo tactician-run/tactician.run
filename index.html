@@ -195,66 +195,7 @@
         </div>
       </div>
 
-      <!-- Hero: the Command decision plane, working. Same regions, copy and states as
-           Views/Command/CommandView.swift — the engine proposes, the athlete applies or keeps. -->
-      <div class="hero-visual reveal" data-delay="2">
-        <aside class="tc-module tc-console tc-hero-console" data-state="proposed" aria-label="Sample Command directive, interactive">
-          <div class="tc-strip">
-            <span class="l">Directive<b data-when="proposed"> · Proposed</b><b data-when="applied"> · Adjusted</b></span>
-            <span class="r" data-eval-clock>EVAL 06:12:04<span class="tplus"> · T+00:00:00</span></span>
-          </div>
-          <div class="tc-hero">
-            <div class="tc-verb" data-when="proposed applied">PUSH</div>
-            <div class="tc-verb" data-when="kept">PROCEED</div>
-            <div class="tc-sub" data-when="proposed">Proposed: increase today’s stimulus.</div>
-            <div class="tc-sub" data-when="applied">Applied: increase today’s stimulus.</div>
-            <div class="tc-sub" data-when="kept">Proposal dismissed. Execute today as planned.</div>
-            <div class="tc-rationale" data-when="proposed applied">
-              <div class="lbl">RATIONALE</div>
-              <p>Acute load at <span class="num">0.66×</span> chronic after a short week. Long run extended <span class="num">1.5 mi</span>, inside the <span class="num">15%</span> weekly ramp.</p>
-            </div>
-          </div>
-          <div class="tc-session-row">
-            <div>
-              <div class="tc-session-title" data-when="proposed applied">Long run · <span class="num">12.5 mi</span></div>
-              <div class="tc-session-title" data-when="kept">Long run · <span class="num">11.0 mi</span></div>
-              <div class="tc-session-meta"><s data-when="proposed applied"><span class="num">11.0 mi</span></s><span data-when="proposed applied"> · </span><span class="num">8:20/mi</span> · Wk <span class="num">9/12</span></div>
-            </div>
-            <span class="tc-session-delta warn" data-when="proposed applied">+14 TSS</span>
-            <span class="tc-session-delta" data-when="kept">Plan kept</span>
-          </div>
-          <div class="tc-commit">
-            <div data-when="proposed applied">
-              <div class="tc-slide" data-slide data-phase="idle">
-                <span class="fill" aria-hidden="true"></span>
-                <span class="track-lbl" data-track-lbl><span class="glyph" aria-hidden="true"></span><span class="txt">Slide to apply</span></span>
-                <button type="button" class="tc-thumb" aria-label="Slide to apply the proposal. Press Enter to apply."><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 1.5 6.5 6 2 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg><svg class="check" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.6 8.2 10.5 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>
-              </div>
-            </div>
-            <div data-when="proposed">
-              <div class="tc-secondary">
-                <button type="button" class="why" data-panel="why" aria-expanded="false">Why</button>
-                <button type="button" class="adj" data-panel="adjust" aria-expanded="false">Adjust</button>
-                <button type="button" class="def" data-keep>Keep plan</button>
-              </div>
-              <div class="tc-why-panel" data-panel-body="why" hidden>
-                <div><span>Overload · ACR 0.66 ≤ 1.50</span><span class="pass">Pass</span></div>
-                <div><span>Intensity stack · 1 hard / 7d</span><span class="pass">Pass</span></div>
-                <div><span>Recovery · 1 day since rest</span><span class="pass">Pass</span></div>
-                <div><span>Undertraining · ACR 0.66 &lt; 0.70</span><span class="fired">Fired</span></div>
-              </div>
-              <div class="tc-why-panel" data-panel-body="adjust" hidden>
-                <div><span>Keep · 11.0 mi</span><span>ACR 0.68</span></div>
-                <div><span>Proposed · 12.5 mi</span><span>ACR 0.71</span></div>
-                <div><span>Longer · 13.2 mi</span><span class="pass">35% long-run cap</span></div>
-                <div><span>Rest</span><span>ACR 0.61</span></div>
-              </div>
-            </div>
-            <button type="button" class="tc-replay" data-replay data-when="applied kept">↺ Replay proposal</button>
-          </div>
-          <div class="tc-provenance">Deterministic engine v1.4 · No AI in decision path</div>
-        </aside>
-      </div>
+      
     </div>
   </div>
 </header>
@@ -266,7 +207,7 @@
   <div class="container tj-head">
     <div class="sec-head">
       <span class="t-eyebrow"><span class="dot"></span> Live · One block</span>
-      <h2 class="t-section-head" style="margin-top: 24px;">Every run, synced. <span class="t-mute">Every day, a directive.</span></h2>
+      <h2 class="t-section-head" style="margin-top: 24px;"><span class="t-mute">Every run, synced.</span>Every day, a directive.</h2>
     </div>
   </div>
   <div class="tj-seq" id="tj-seq">
@@ -275,7 +216,7 @@
         <div class="tj-grid">
           <div class="tj-copy">
             <span class="t-eyebrow"><span class="dot"></span> Live · One block</span>
-            <h2 class="t-section-head">Every run, synced. <span class="t-mute">Every day, a directive.</span></h2>
+            <h2 class="t-section-head"><span class="t-mute">Every run, synced.</span>Every day, a directive.</h2>
             <p class="t-lede lede" style="margin-top: 24px;">Each run lands from Strava. Tactician re-reads the block, checks every rule, and proposes the next session. The solid line is what you ran. The dashed line is the plan as built.</p>
           </div>
           <div class="tj-box" id="tj-box">
@@ -428,8 +369,8 @@
   <div class="container">
     <div class="sec-head reveal">
       <span class="t-eyebrow"><span class="dot"></span> System · 02</span>
-      <h2 class="t-section-head" style="margin-top: 24px;">A rules-based engine. <span class="t-mute">Five rules. One directive per day.</span></h2>
-      <p class="t-lede lede">Overload, intensity stacking, recovery, undertraining, ramp. Five rules, evaluated in priority order on every synced session. Deterministic. Auditable. Tactician proposes; you decide what reaches the plan.</p>
+      <h2 class="t-section-head" style="margin-top: 24px;">Built like a flight deck. <span class="t-mute">Not a feed.</span></h2>
+      <p class="t-lede lede">A rules-based engine. Five rules, one directive per day. Overload, intensity stacking, recovery, undertraining and ramp, evaluated in priority order on every synced session. Deterministic. Auditable. Tactician proposes; you decide what reaches the plan.</p>
     </div>
   </div>
 
@@ -544,38 +485,44 @@
     <div class="sec-head reveal">
       <span class="t-eyebrow"><span class="dot"></span> Flow · 03</span>
       <h2 class="t-section-head" style="margin-top: 24px;">
-        Three inputs. <span class="t-mute">One adaptive system.</span>
+        <span class="t-mute">Any plan underneath.</span>One decision layer on top.
       </h2>
       <p class="t-lede lede">
-        No daily check-ins. No sliders asking how you feel. Connect once, train normally. Tactician reads what you ran.
+        Import the plan you already follow, or have Tactician build one. Either way it becomes the baseline, and every run you sync is read against it. No daily check-ins. No sliders asking how you feel.
       </p>
     </div>
 
-    <!-- The stack: Tactician sits above the plan and reacts to what was run. -->
-    <div class="layers reveal" aria-label="How Tactician sits above your plan">
-      <div class="rail" aria-hidden="true"><span class="rail-lbl">Reacts to what you ran</span></div>
-      <div class="layer top">
-        <div class="lk"><span>Tactician · Decision layer</span><span>5 rules · deterministic</span></div>
-        <h4>Reads what you ran. Proposes the next session.</h4>
-        <p>Every synced run is checked against the rules. A proposal changes nothing until you slide to apply it.</p>
-        <div class="verbs"><span class="v-go">Proceed</span><span class="v-warn">Modify</span><span class="v-warn">Reduce</span><span class="v-go">Push</span><span class="v-mono">Rest</span></div>
+    <!-- Two ways in, one decision layer, fed by what you ran. -->
+    <div class="fl reveal" aria-label="Import a plan or have Tactician build one; both feed the same decision layer, which reacts to every run">
+      <div class="fl-cards">
+        <figure class="fl-col">
+          <div class="fl-card">
+            <div class="fl-hd"><span>plan.csv</span><span>12 WK</span></div>
+            <div class="fl-row"><span>W9 SUN</span><span>Long run · 11.0</span></div>
+            <div class="fl-row"><span>W9 TUE</span><span>Tempo · 6.0</span></div>
+            <div class="fl-row"><span>W9 THU</span><span>Intervals · 6.0</span></div>
+            <div class="fl-row"><span>W10 SUN</span><span>Long run · 12.0</span></div>
+            <div class="fl-ft">84 sessions · imported</div>
+          </div>
+          <figcaption><b>Import your plan</b><span>From your coach, or the one you follow</span></figcaption>
+        </figure>
+        <figure class="fl-col fl-drop">
+          <div class="fl-card">
+            <div class="fl-hd"><span>Build plan</span><span>2 MIN</span></div>
+            <div class="fl-row"><span>Race</span><span>Half marathon</span></div>
+            <div class="fl-row"><span>Date</span><span>14 Jun</span></div>
+            <div class="fl-row"><span>Goal</span><span>1:32:00</span></div>
+            <div class="fl-row"><span>Days</span><span>5 / wk</span></div>
+            <div class="fl-btn">Build plan →</div>
+          </div>
+          <figcaption><b>Tactician builds it</b><span>From race, date and fitness</span></figcaption>
+        </figure>
       </div>
-      <div class="link" aria-hidden="true"><span>Proposes <em>↓</em> you apply</span><span>Baseline <em>↑</em> intent</span></div>
-      <div class="layer">
-        <div class="lk"><span>Your plan · Baseline</span></div>
-        <h4>Bring the plan you have, or have Tactician build one.</h4>
-        <div class="sources">
-          <div class="src"><b>Import your plan</b><span>The block from your coach, or the one you already follow, as CSV.</span></div>
-          <div class="or">OR</div>
-          <div class="src"><b>Tactician builds it</b><span>From race distance, date and demonstrated fitness. Under two minutes.</span></div>
-        </div>
-      </div>
-      <div class="link" aria-hidden="true"><span>Graded against the plan <em>↑</em></span></div>
-      <div class="layer">
-        <div class="lk"><span>What you ran · Reality</span><span>Strava · auto sync</span></div>
-        <h4>Every run, graded against what was prescribed.</h4>
-        <p>The plan says what you meant to do. This layer says what happened, and it is the source of truth.</p>
-      </div>
+      <div class="fl-join" aria-hidden="true"><i></i><i></i></div>
+      <div class="fl-stem" aria-hidden="true"></div>
+      <div class="fl-pill"><span class="fl-glyph" aria-hidden="true"></span><span class="fl-name">Tactician</span><small>Decision layer · 5 rules</small></div>
+      <div class="fl-feed" aria-hidden="true"><i></i><span>Reacts to every run</span></div>
+      <div class="fl-src"><b></b>What you ran<span class="fl-src-sub">· Strava sync</span></div>
     </div>
 
     <div class="how-grid">
@@ -619,15 +566,62 @@
         <div class="step-num"><span>STEP · 03</span><span>DECIDE</span></div>
         <h4>Read the directive. Apply it or keep the plan.</h4>
         <p>One directive per day, with its rationale, every rule it checked, and the cost of each alternative. Slide to apply. Or keep the plan as written. The plan changes only when you do.</p>
-        <div class="step-block">
-          <div class="sb-head"><span>Directive · Proposed</span><span>SAT 23 MAY</span></div>
-          <div class="sb-directive-word">PUSH</div>
-          <div class="sb-row"><span class="k">Long run</span><span class="v"><s style="color: var(--text-dim);">11.0</s> → 12.5 mi</span></div>
-          <div class="sb-row"><span class="k">Rule fired</span><span class="v warn">Undertraining</span></div>
-          <div class="sb-rationale">
-            ACR 0.66 after a short week. Extended inside the 15% weekly ramp.
+        <aside class="tc-module tc-console tc-hero-console tc-in-step" data-state="proposed" aria-label="Sample Command directive, interactive">
+          <div class="tc-strip">
+            <span class="l">Directive<b data-when="proposed"> · Proposed</b><b data-when="applied"> · Adjusted</b></span>
+            <span class="r" data-eval-clock>EVAL 06:12:04<span class="tplus"> · T+00:00:00</span></span>
           </div>
-        </div>
+          <div class="tc-hero">
+            <div class="tc-verb" data-when="proposed applied">PUSH</div>
+            <div class="tc-verb" data-when="kept">PROCEED</div>
+            <div class="tc-sub" data-when="proposed">Proposed: increase today’s stimulus.</div>
+            <div class="tc-sub" data-when="applied">Applied: increase today’s stimulus.</div>
+            <div class="tc-sub" data-when="kept">Proposal dismissed. Execute today as planned.</div>
+            <div class="tc-rationale" data-when="proposed applied">
+              <div class="lbl">RATIONALE</div>
+              <p>Acute load at <span class="num">0.66×</span> chronic after a short week. Long run extended <span class="num">1.5 mi</span>, inside the <span class="num">15%</span> weekly ramp.</p>
+            </div>
+          </div>
+          <div class="tc-session-row">
+            <div>
+              <div class="tc-session-title" data-when="proposed applied">Long run · <span class="num">12.5 mi</span></div>
+              <div class="tc-session-title" data-when="kept">Long run · <span class="num">11.0 mi</span></div>
+              <div class="tc-session-meta"><s data-when="proposed applied"><span class="num">11.0 mi</span></s><span data-when="proposed applied"> · </span><span class="num">8:20/mi</span> · Wk <span class="num">9/12</span></div>
+            </div>
+            <span class="tc-session-delta warn" data-when="proposed applied">+14 TSS</span>
+            <span class="tc-session-delta" data-when="kept">Plan kept</span>
+          </div>
+          <div class="tc-commit">
+            <div data-when="proposed applied">
+              <div class="tc-slide" data-slide data-phase="idle">
+                <span class="fill" aria-hidden="true"></span>
+                <span class="track-lbl" data-track-lbl><span class="glyph" aria-hidden="true"></span><span class="txt">Slide to apply</span></span>
+                <button type="button" class="tc-thumb" aria-label="Slide to apply the proposal. Press Enter to apply."><svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true"><path d="M2 1.5 6.5 6 2 10.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg><svg class="check" width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5 5.2 4.6 8.2 10.5 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg></button>
+              </div>
+            </div>
+            <div data-when="proposed">
+              <div class="tc-secondary">
+                <button type="button" class="why" data-panel="why" aria-expanded="false">Why</button>
+                <button type="button" class="adj" data-panel="adjust" aria-expanded="false">Adjust</button>
+                <button type="button" class="def" data-keep>Keep plan</button>
+              </div>
+              <div class="tc-why-panel" data-panel-body="why" hidden>
+                <div><span>Overload · ACR 0.66 ≤ 1.50</span><span class="pass">Pass</span></div>
+                <div><span>Intensity stack · 1 hard / 7d</span><span class="pass">Pass</span></div>
+                <div><span>Recovery · 1 day since rest</span><span class="pass">Pass</span></div>
+                <div><span>Undertraining · ACR 0.66 &lt; 0.70</span><span class="fired">Fired</span></div>
+              </div>
+              <div class="tc-why-panel" data-panel-body="adjust" hidden>
+                <div><span>Keep · 11.0 mi</span><span>ACR 0.68</span></div>
+                <div><span>Proposed · 12.5 mi</span><span>ACR 0.71</span></div>
+                <div><span>Longer · 13.2 mi</span><span class="pass">35% long-run cap</span></div>
+                <div><span>Rest</span><span>ACR 0.61</span></div>
+              </div>
+            </div>
+            <button type="button" class="tc-replay" data-replay data-when="applied kept">↺ Replay proposal</button>
+          </div>
+          <div class="tc-provenance">Deterministic engine v1.4 · No AI in decision path</div>
+        </aside>
       </div>
     </div>
   </div>
@@ -639,7 +633,7 @@
     <div class="sec-head reveal" style="max-width: 100%;">
       <span class="t-eyebrow" style="color: var(--text-muted);"><span class="dot"></span> Product · 04</span>
       <h2 class="t-section-head" style="margin-top: 24px; max-width: 24ch;">
-        Built like a flight deck. <span class="t-mute">Not a feed.</span>
+        Every session, graded. <span class="t-mute">Run, week, phase, race.</span>
       </h2>
     </div>
 
@@ -685,7 +679,7 @@
         <div class="founding-rate">
           <div class="fr-eye">Founding rate</div>
           <div class="fr-price"><span class="amt">$49.99</span><span class="per">/ yr</span></div>
-          <div class="fr-headline">Locked while you stay subscribed.</div>
+          <div class="fr-headline">Rate locked</div>
           <ul class="fr-list">
             <li><span class="k">Standard</span><span class="v">$69.99 / yr · $9.99 / mo</span></li>
             <li><span class="k">You keep</span><span class="v">$20 / yr, every year</span></li>
@@ -693,7 +687,7 @@
           </ul>
         </div>
 
-        <p class="offer-terms">Planned launch prices in USD; your App Store sets local prices. Auto-renewing subscription: after the 21-day free trial it renews each month or year at the price shown until you cancel in your Apple ID settings, at least 24 hours before the period ends. <a href="/terms#subscriptions">Subscription terms</a>.</p>
+        <p class="offer-terms">Planned launch prices in USD; your App Store sets local prices. Auto-renewing subscription: after the 21-day free trial it renews each month or year at the price shown until you cancel in your Apple ID settings, at least 24 hours before the period ends. The founding rate holds while your subscription stays active. <a href="/terms#subscriptions">Subscription terms</a>.</p>
 
         <a href="#waitlist" class="btn btn-primary offer-cta">
           <span>Join Waitlist</span>
@@ -715,7 +709,7 @@
   <div class="container">
     <div class="final-head reveal">
       <span class="t-eyebrow"><span class="dot"></span> Waitlist · 06</span>
-      <h2 class="t-section-head" style="margin-top: 24px;">The plan is a baseline. <span class="t-mute">What you ran decides the rest.</span></h2>
+      <h2 class="t-section-head" style="margin-top: 24px;"><span class="t-mute">The plan is a baseline.</span>Tactician directs the rest.</h2>
       <p class="t-lede lede" style="max-width: 52ch;">
         Join the waitlist for early access to Tactician. A few emails before launch. No noise after.
       </p>
