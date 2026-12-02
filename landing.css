@@ -2236,3 +2236,6 @@ body .final-form .field label { height: 14px; align-items: center; }
 body .final-form .field label .req, body .final-form .field label .opt { line-height: 14px; }
 /* Last field row: the submit row draws the dividing hairline, so the fields drop theirs */
 body .final-form .field:nth-child(3), body .final-form .field:nth-child(4) { border-bottom: none; }
+
+/* Showcase: the region above draws the hairline, so the provenance row drops its own */
+body .tc-region + .tc-provenance { border-top: 0; }
