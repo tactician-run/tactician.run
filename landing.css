@@ -2222,3 +2222,9 @@ body .hero-mini { margin-top: 20px; }
 body .hero { padding-bottom: clamp(32px, 4vw, 56px); }
 @media (min-width: 900px) { body .tj-seq { margin-top: -56px; } }
 @media (prefers-reduced-motion: reduce) { body .tj-seq { margin-top: 0; } }
+
+/* Offer card: CTA and seats sit in the founding-rate block; only the terms sit below */
+body .founding-rate { margin-bottom: 20px; }
+body .founding-rate .offer-cta { margin-top: 20px; }
+body .founding-rate .offer-foot { margin-top: 16px; }
+body .offer-terms { margin: 0; }
