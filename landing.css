@@ -2228,3 +2228,11 @@ body .founding-rate { margin-bottom: 20px; }
 body .founding-rate .offer-cta { margin-top: 20px; }
 body .founding-rate .offer-foot { margin-top: 16px; }
 body .offer-terms { margin: 0; }
+
+/* Waitlist form: whole-pixel field heights, so every hairline lands on the same subpixel phase */
+body .final-form .field label { line-height: 14px; }
+body .final-form .field input, body .final-form .field select { line-height: 24px; height: 28px; box-sizing: border-box; }
+body .final-form .field label { height: 14px; align-items: center; }
+body .final-form .field label .req, body .final-form .field label .opt { line-height: 14px; }
+/* Last field row: the submit row draws the dividing hairline, so the fields drop theirs */
+body .final-form .field:nth-child(3), body .final-form .field:nth-child(4) { border-bottom: none; }
