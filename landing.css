@@ -2163,3 +2163,17 @@ body .founding-rate .fr-headline { font-family: var(--font-mono); font-size: 10.
 .cx-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: color-mix(in oklab, var(--text-on-active) 15%, transparent); overflow: hidden; }
 .cx-timer i { display: block; height: 100%; width: 100%; background: var(--text-on-active); transform-origin: left; transform: scaleX(0); animation: cx-fill 6s linear forwards; }
 @keyframes cx-fill { to { transform: scaleX(1); } }
+
+/* System header pins with the deck. Full while the stage arrives; once the cards start it
+   goes compact (lede folds away, headline steps down) so the header and the active card
+   both fit on screen. scroll-tour.js toggles .compact and sizes the deck to what is left. */
+body .sys-stage { align-items: flex-start; }
+body .sys-seq { margin-top: -64px; }
+.sys-head { max-width: none; margin-bottom: clamp(16px, 2vw, 28px); }
+.sys-head h2 { transition: font-size 0.35s var(--ease-standard), margin 0.35s var(--ease-standard); }
+.sys-head .lede { overflow: hidden; max-height: 14em; transition: max-height 0.35s var(--ease-standard), opacity 0.25s, margin 0.35s var(--ease-standard); }
+.sys-stage.compact .sys-head h2 { font-size: clamp(26px, 3vw, 40px); margin-top: 12px !important; }
+.sys-stage.compact .sys-head .lede { max-height: 0; opacity: 0; margin-top: 0; margin-bottom: 0; }
+.sys-stage.nt, .sys-stage.nt * { transition: none !important; }
+@media (min-width: 900px) { .sys-stage.compact .sys-head h2 .t-mute { display: inline; } .sys-stage.compact .sys-head { margin-bottom: 16px; } } /* one line on desktop, so the tallest card fits */
+@media (prefers-reduced-motion: reduce) { body .sys-seq { margin-top: 0; } }

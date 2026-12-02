@@ -230,6 +230,7 @@
       let seg = 4;
       if (!RM) { const r = sysSeq.getBoundingClientRect(), span = sysSeq.offsetHeight - stage.offsetHeight; seg = clamp(-r.top / span, 0, 1) * 4; }
       const active = Math.min(3, Math.floor(seg));
+      if (!RM) stage.classList.toggle('compact', seg > 0.06);
       cards.forEach((c, i) => {
         if (RM) return;
         const enter = i === 0 ? 1 : clamp((seg - (i - 0.3)) / 0.3, 0, 1);
@@ -249,7 +250,14 @@
       cards.forEach(c => { c.style.height = 'auto'; });
       const h = Math.max(...cards.map(c => c.offsetHeight));
       cards.forEach(c => { c.style.height = ''; });
-      const avail = stage.clientHeight - parseFloat(getComputedStyle(stage).paddingTop) - 16 - (window.innerWidth < 900 ? $('sys-index').offsetHeight + 16 : 0);
+      // The deck gets what is left under the compact header (measured with transitions off).
+      const head = stage.querySelector('.sys-head');
+      const was = stage.classList.contains('compact');
+      stage.classList.add('nt', 'compact');
+      const headH = head ? head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) : 0;
+      if (!was) stage.classList.remove('compact');
+      void stage.offsetHeight; stage.classList.remove('nt');
+      const avail = stage.clientHeight - parseFloat(getComputedStyle(stage).paddingTop) - 16 - headH - (window.innerWidth < 900 ? $('sys-index').offsetHeight + 16 : 0);
       deck.style.setProperty('--deck-h', Math.min(h, Math.max(320, avail)) + 'px');
       update();
     }
