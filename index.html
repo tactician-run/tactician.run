@@ -1100,6 +1100,36 @@
       const replay = root.querySelector('[data-replay]');
       if (replay) replay.addEventListener('click', () => { x = 0; reset(); setState('proposed'); });
       window.addEventListener('resize', () => { if (root.dataset.state === 'applied') place(travel()); });
+      // Flow step 3: scrolling drives the slide, like the sections above. The thumb follows
+      // scroll position; at the end of the travel the commit ritual runs and the card reads
+      // applied. Scroll back up and it resets to the proposal. Once the visitor drags, keeps
+      // the plan or uses the keyboard, the card is theirs until they press Replay.
+      if (!reduceMotion && root.classList.contains('tc-in-step')) {
+        let byScroll = false, userTook = false, ticking = false;
+        const mine = () => { userTook = true; };
+        thumb.addEventListener('pointerdown', mine);
+        thumb.addEventListener('keydown', mine);
+        if (keepBtn) keepBtn.addEventListener('click', mine);
+        if (replay) replay.addEventListener('click', () => { userTook = false; byScroll = false; });
+        const scrub = () => {
+          ticking = false;
+          if (userTook) return;
+          const vh = window.innerHeight, top = slide.getBoundingClientRect().top;
+          const k = Math.min(1, Math.max(0, (vh * 0.95 - top) / (vh * 0.5)));
+          const st = root.dataset.state, ph = slide.dataset.phase;
+          if (st === 'proposed' && (ph === 'idle' || ph === 'dragging')) {
+            if (k >= 1) { byScroll = true; x = travel(); apply(); return; }
+            slide.classList.remove('snap');
+            x = k * travel(); place(x);
+            setPhase(k > 0.02 ? 'dragging' : 'idle');
+          } else if (byScroll && st === 'applied' && k < 0.6) {
+            byScroll = false; x = 0; reset(); setState('proposed');
+          }
+        };
+        window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(scrub); } }, { passive: true });
+        scrub();
+      }
+
     }
 
     window.tcBindConsole = bind;
