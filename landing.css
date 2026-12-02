@@ -2008,7 +2008,7 @@ body { background: var(--sec-a); }
 .tj-runs { padding: 12px 16px 6px; }
 .tj-runs .tj-hd { padding: 0 0 4px; }
 .tj-runs .tj-hd b { color: var(--status-on-track); }
-.tj-feed { min-height: 114px; }
+.tj-feed { min-height: 120px; }
 .tj-run { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--border-soft); font-size: 14px; color: var(--text-secondary); }
 .tj-run:last-child { border-bottom: 0; }
 .tj-run .d { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; color: var(--text-dim); }
