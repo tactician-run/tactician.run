@@ -523,8 +523,11 @@
       <div class="fl-src"><b></b>What you ran<span class="fl-src-sub">· Strava sync</span></div>
     </div>
 
+    <!-- Steps pin like System: steps 2 and 3 stay off until the one before has played out (scroll-tour.js). -->
+    <div class="how-seq" id="how-seq">
+     <div class="how-stage" id="how-stage">
     <div class="how-grid">
-      <div class="how-step reveal">
+      <div class="how-step">
         <div class="step-num"><span>STEP · 01</span><span>INPUT</span></div>
         <h4>Set your goals and training profile.</h4>
         <p>Race date. Goal time. Weekly volume. A recent race if you have one. Tactician builds the block in under two minutes, or imports the plan you already have.</p>
@@ -538,7 +541,7 @@
         </div>
       </div>
 
-      <div class="how-step reveal" data-delay="1">
+      <div class="how-step" data-delay="1">
         <div class="step-num"><span>STEP · 02</span><span>TRACK</span></div>
         <h4>Track progression and load.</h4>
         <p>Strava syncs in the background. Every completed workout is graded against what was prescribed and updates load, trajectory, and the rules that gate the next session.</p>
@@ -560,7 +563,7 @@
         </div>
       </div>
 
-      <div class="how-step reveal" data-delay="2">
+      <div class="how-step" data-delay="2">
         <div class="step-num"><span>STEP · 03</span><span>DECIDE</span></div>
         <h4>Read the directive. Apply it or keep the plan.</h4>
         <p>One directive per day, with its rationale, every rule it checked, and the cost of each alternative. Slide to apply. Or keep the plan as written. The plan changes only when you do.</p>
@@ -621,6 +624,8 @@
           <div class="tc-provenance">Deterministic engine v1.4 · No AI in decision path</div>
         </aside>
       </div>
+    </div>
+     </div>
     </div>
   </div>
 </section>

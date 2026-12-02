@@ -2177,3 +2177,25 @@ body .sys-seq { margin-top: -64px; }
 .sys-stage.nt, .sys-stage.nt * { transition: none !important; }
 @media (min-width: 900px) { .sys-stage.compact .sys-head h2 .t-mute { display: inline; } .sys-stage.compact .sys-head { margin-bottom: 16px; } } /* one line on desktop, so the tallest card fits */
 @media (prefers-reduced-motion: reduce) { body .sys-seq { margin-top: 0; } }
+
+/* Flow steps pin like System. Side by side, step 1 plays while 2 and 3 sit dim; each turns
+   on once the one before has played out. Stacked (phone), one step shows at a time in the
+   same spot and the next replaces it. The grid scales down to fit the pinned screen.
+   Reduced motion: nothing pins, all three steps show complete. */
+.how-seq { position: relative; height: calc(3 * 85vh + 100vh); height: calc(3 * 85svh + 100svh); }
+.how-stage { position: sticky; top: 0; height: 100vh; height: 100svh; padding-top: 80px; overflow: hidden; }
+.how-stage .how-grid { transform: scale(var(--how-s, 1)); transform-origin: top center; }
+.how-stage .how-step { transition: opacity 0.35s var(--ease-standard); }
+.how-stage .how-step.off { opacity: 0.18; }
+@media (max-width: 760px) {
+  .how-stage .how-grid { grid-template-columns: minmax(0, 1fr); }
+  .how-stage .how-step { grid-area: 1 / 1; transition: opacity 0.35s var(--ease-standard), transform 0.35s var(--ease-standard); }
+  .how-stage .how-step.off { opacity: 0; transform: translateY(24px); pointer-events: none; }
+  .how-stage .how-step.done { opacity: 0; transform: translateY(-24px); pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-seq { height: auto; }
+  .how-stage { position: static; height: auto; padding-top: 0; overflow: visible; }
+  .how-stage .how-grid { transform: none; }
+  .how-stage .how-step, .how-stage .how-step.off { opacity: 1; transform: none; grid-area: auto; }
+}

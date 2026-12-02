@@ -270,31 +270,34 @@
     window.__tour.push({ update, layout });
   }
 
-  // ── Flow steps: scroll-scrubbed, like the sections above, and in order ──
-  // No pin. Stacked (phone), each block runs from 0 as its top enters the bottom of the
-  // viewport to 1 when its top reaches 30% from the top: the stacking already orders them.
-  // Side by side (over 760px), one progress runs across the row, from the first block's top
-  // at 90% of the viewport to the grid's bottom at 95%, and the steps take it in thirds:
-  // step 1 finishes before step 2 starts, step 2 before step 3. Scrolling back reverses.
-  // The final values stay in the markup: without JS or with reduced motion, each reads
-  // complete. Step 3's slide (index.html) reads the same function through window.__howK.
+  // ── Flow steps: pinned like System, played in order ──
+  // The steps sit in a sticky stage with three screens of scroll behind it. Progress P runs
+  // 0..1 across that scroll and the steps take it in thirds, each finishing with a short
+  // hold before the next turns on: side by side, later steps sit dim until their turn;
+  // stacked (phone), one step shows at a time. The grid scales to fit the pinned screen.
+  // Scrolling back reverses. Final values stay in the markup, so without JS or with reduced
+  // motion each reads complete. Step 3's slide (index.html) reads window.__howK too.
   (function () {
     if (RM) return;
-    const grid = document.querySelector('#how .how-grid');
-    const prog = (i, el) => {
-      const vh = window.innerHeight;
-      if (grid && window.innerWidth > 760) {
-        const blocks = grid.querySelectorAll('.how-step .step-block, .how-step .tc-in-step');
-        const bt = Math.min.apply(null, Array.from(blocks).map(b => b.getBoundingClientRect().top));
-        const gb = grid.getBoundingClientRect().bottom;
-        const D = Math.max(gb - bt - vh * 0.05, vh * 1.1);
-        const P = clamp((vh * 0.9 - bt) / D, 0, 1);
-        return clamp(P * 3 - i, 0, 1);
-      }
-      const top = el.getBoundingClientRect().top;
-      return clamp((vh * 0.95 - top) / (vh * 0.65), 0, 1);
+    const seq = $('how-seq'), stage = $('how-stage');
+    const grid = stage && stage.querySelector('.how-grid');
+    if (!seq || !grid) return;
+    const steps = Array.from(grid.querySelectorAll('.how-step'));
+    const P = () => {
+      const span = seq.offsetHeight - stage.offsetHeight;
+      return span > 0 ? clamp(-seq.getBoundingClientRect().top / span, 0, 1) : 1;
     };
+    const prog = (i) => clamp((P() * 3 - i) / 0.75, 0, 1);
     window.__howK = prog;
+    const fit = () => {
+      grid.style.setProperty('--how-s', 1);
+      const avail = stage.clientHeight - parseFloat(getComputedStyle(stage).paddingTop) - 16;
+      grid.style.setProperty('--how-s', Math.min(1, avail / grid.offsetHeight).toFixed(3));
+    };
+    const stepsAt = () => {
+      const cur = Math.min(2, Math.floor(P() * 3));
+      steps.forEach((s, i) => { s.classList.toggle('off', i > cur); s.classList.toggle('done', i < cur); });
+    };
     const items = [];
 
     // Step 1: the build form fills itself in. Labels stay; the values type in field by field.
@@ -306,7 +309,7 @@
       const caret = document.createElement('span'); caret.className = 'tt-caret';
       let last = -1;
       items.push(() => {
-        const k = prog(0, form), typed = Math.round(k * total);
+        const k = prog(0), typed = Math.round(k * total);
         if (typed === last) return; last = typed;
         let left = typed, active = -1;
         vals.forEach((v, i) => {
@@ -325,15 +328,15 @@
       const box = $('sb-load');
       exe.style.strokeDasharray = '1 1';
       items.push(() => {
-        const k = prog(1, box);
+        const k = prog(1);
         exe.style.strokeDashoffset = String(1 - k);
         if (dot) dot.style.opacity = k >= 0.98 ? 1 : 0;
       });
     }
 
-    const update = () => items.forEach(f => f());
+    const update = () => { stepsAt(); items.forEach(f => f()); };
     window.__tour = window.__tour || [];
-    window.__tour.push({ update, layout: update });
+    window.__tour.push({ update, layout: () => { fit(); update(); } });
   })();
 
   // ── Wiring: one rAF-throttled scroll listener, one resize observer ──
