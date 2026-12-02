@@ -2216,3 +2216,9 @@ body .hero .t-lede { margin-top: 20px; }
 body .hero .t-lede + .t-lede { margin-top: 12px; }
 body .hero-cta { margin-top: 28px; }
 body .hero-mini { margin-top: 20px; }
+
+/* Less air between the hero and the Trajectory inset on desktop: the stage's top padding
+   (which clears the nav once pinned) overlaps the section's own top padding. */
+body .hero { padding-bottom: clamp(32px, 4vw, 56px); }
+@media (min-width: 900px) { body .tj-seq { margin-top: -56px; } }
+@media (prefers-reduced-motion: reduce) { body .tj-seq { margin-top: 0; } }
