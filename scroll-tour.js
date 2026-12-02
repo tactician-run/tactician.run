@@ -262,6 +262,35 @@
     window.__tour.push({ update, layout });
   }
 
+  // ── Flow step 1: the build form fills itself in ──
+  // Labels stay put; each white value types in, one field after another, the first time the
+  // block is mostly on screen. The values stay in the markup, so without JS or with reduced
+  // motion the form simply reads filled.
+  (function () {
+    const block = $('sb-input');
+    if (!block || RM || !('IntersectionObserver' in window)) return;
+    const vals = Array.from(block.querySelectorAll('.sb-row .v'));
+    const text = vals.map(v => v.textContent);
+    vals.forEach(v => { v.textContent = ' '; });
+    const caret = document.createElement('span'); caret.className = 'tt-caret';
+    const typeField = (i) => {
+      if (i >= vals.length) { caret.remove(); return; }
+      const v = vals[i], s = text[i]; let n = 0;
+      v.textContent = ''; v.appendChild(caret);
+      const step = () => {
+        n++;
+        v.textContent = s.slice(0, n); v.appendChild(caret);
+        if (n < s.length) setTimeout(step, 38 + Math.random() * 40);
+        else setTimeout(() => typeField(i + 1), 260);
+      };
+      setTimeout(step, 180);
+    };
+    const io = new IntersectionObserver((es) => {
+      if (es.some(e => e.isIntersecting)) { io.disconnect(); typeField(0); }
+    }, { threshold: 0.6 });
+    io.observe(block);
+  })();
+
   // ── Wiring: one rAF-throttled scroll listener, one resize observer ──
   const parts = window.__tour || [];
   let ticking = false;
