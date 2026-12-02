@@ -11,6 +11,21 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Height a pinned stage can fill. Phone Safari's svh assumes its toolbars at their largest,
+  // which leaves a band of empty screen under each stage once they shrink or float; lvh assumes
+  // them gone. Halfway between matches what iOS 26 Safari shows above its floating bar. On
+  // desktop the two are equal and this is the stage height. window.__visH overrides it in tests.
+  const probe = u => {
+    const d = document.createElement('div');
+    d.style.cssText = `position:fixed;top:0;left:0;width:0;height:100${u};visibility:hidden;pointer-events:none`;
+    document.body.appendChild(d); const h = d.offsetHeight; d.remove(); return h;
+  };
+  const availH = stage => {
+    if (window.__visH) return Math.min(stage.clientHeight, window.__visH);
+    const sv = probe('svh'), lv = probe('lvh');
+    return Math.min(stage.clientHeight, sv && lv > sv ? (sv + lv) / 2 : window.innerHeight);
+  };
+
   // ── Rules: the app's thresholds (DecisionEngineService, RampEnforcementService) ──
   const T = { ceiling: 1.50, restCeiling: 1.80, stack: 3, recovery: 6, under: 0.70, underHard: 2, ramp: 0.15 };
   const COL = { REDUCE: 'v-warn', MODIFY: 'v-warn', REST: 'v-mono', PUSH: 'v-go', PROCEED: 'v-go' };
@@ -142,6 +157,7 @@
       if (!RM) {
         const r = tjSeq.getBoundingClientRect(), span = tjSeq.offsetHeight - stage.offsetHeight;
         t = Math.min(N, 1 + clamp(-r.top / span, 0, 1) * 1.075 * (N - 1));
+        stage.classList.toggle('compact', -r.top > 24);
       }
       draw(t);
       setWeek(Math.floor(t + 1e-6), true);
@@ -153,7 +169,18 @@
       const keep = week || N; let maxH = 0;
       for (let i = 1; i <= N; i++) { week = 0; setWeek(i, false); maxH = Math.max(maxH, inset.offsetHeight); }
       week = 0; setWeek(keep, false);
-      const fit = RM ? 1 : clamp((stage.clientHeight - parseFloat(getComputedStyle(stage).paddingTop) - 24) / maxH, 0.6, 1);
+      // Phones stack the header above the inset, pinned with it: the inset gets what is left
+      // under the compact header (measured with transitions off).
+      let headH = 0;
+      const copy = stage.querySelector('.tj-copy'), grid = stage.querySelector('.tj-grid');
+      if (!RM && copy && grid && getComputedStyle(grid).flexDirection === 'column') {
+        const was = stage.classList.contains('compact');
+        stage.classList.add('nt', 'compact');
+        headH = copy.offsetHeight + parseFloat(getComputedStyle(grid).rowGap || 0);
+        if (!was) stage.classList.remove('compact');
+        void stage.offsetHeight; stage.classList.remove('nt');
+      }
+      const fit = RM ? 1 : clamp((availH(stage) - parseFloat(getComputedStyle(stage).paddingTop) - 24 - headH) / maxH, 0.6, 1);
       inset.style.setProperty('--fit', fit);
       box.style.height = RM ? '' : maxH * fit + 'px';
       update();
@@ -257,8 +284,16 @@
       const headH = head ? head.offsetHeight + parseFloat(getComputedStyle(head).marginBottom) : 0;
       if (!was) stage.classList.remove('compact');
       void stage.offsetHeight; stage.classList.remove('nt');
-      const avail = stage.clientHeight - parseFloat(getComputedStyle(stage).paddingTop) - 16 - headH - (window.innerWidth < 900 ? $('sys-index').offsetHeight + 16 : 0);
-      deck.style.setProperty('--deck-h', Math.min(h, Math.max(320, avail)) + 'px');
+      const avail = availH(stage) - parseFloat(getComputedStyle(stage).paddingTop) - 16 - headH - (window.innerWidth < 900 ? $('sys-index').offsetHeight + 16 : 0);
+      // Phones: every card keeps its natural height; if the tallest does not fit, the deck shrinks
+      // to fit rather than clip a card's last rows.
+      if (window.innerWidth < 900) {
+        deck.style.setProperty('--deck-h', h + 'px');
+        deck.style.setProperty('--deck-s', Math.min(1, avail / h).toFixed(3));
+      } else {
+        deck.style.removeProperty('--deck-s');
+        deck.style.setProperty('--deck-h', Math.min(h, Math.max(320, avail)) + 'px');
+      }
       update();
     }
     // Tapping an index entry scrolls to that card.
@@ -289,10 +324,25 @@
     };
     const prog = (i) => clamp((P() * 3 - i) / 0.75, 0, 1);
     window.__howK = prog;
+    // Side by side, the grid scales to fit. Stacked (phone), the step text stays at full size
+    // in every step, and only a step's visual block shrinks if that step would not fit.
+    const blocks = steps.map(s => s.querySelector('.step-block, .tc-console'));
     const fit = () => {
       grid.style.setProperty('--how-s', 1);
-      const avail = stage.clientHeight - parseFloat(getComputedStyle(stage).paddingTop) - 16;
-      grid.style.setProperty('--how-s', Math.min(1, avail / grid.offsetHeight).toFixed(3));
+      blocks.forEach(b => { if (b) { b.style.transform = ''; b.style.marginBottom = ''; } });
+      const avail = availH(stage) - parseFloat(getComputedStyle(stage).paddingTop) - 16;
+      if (!window.matchMedia('(max-width: 760px)').matches) {
+        grid.style.setProperty('--how-s', Math.min(1, avail / grid.offsetHeight).toFixed(3));
+        return;
+      }
+      steps.forEach((s, i) => {
+        const b = blocks[i], over = s.offsetHeight - avail;
+        if (!b || over <= 0) return;
+        const bh = b.offsetHeight, k = Math.max(0.6, (bh - over) / bh);
+        b.style.transformOrigin = 'top center';
+        b.style.transform = `scale(${k.toFixed(3)})`;
+        b.style.marginBottom = -(bh * (1 - k)).toFixed(1) + 'px';
+      });
     };
     const stepsAt = () => {
       const cur = Math.min(2, Math.floor(P() * 3));

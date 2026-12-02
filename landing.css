@@ -2238,3 +2238,31 @@ body .final-form .field:nth-child(3), body .final-form .field:nth-child(4) { bor
 
 /* Showcase: the region above draws the hairline, so the provenance row drops its own */
 body .tc-region + .tc-provenance { border-top: 0; }
+
+/* ── Phones: pinned stages fill the screen Safari shows; Trajectory header pins with the inset ── */
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  body .tj-stage, body .sys-stage { height: 100vh; height: 100lvh; }
+  body .tj-head { display: none; }
+  body .tj-seq { margin-top: -72px; }
+  body .tj-grid { flex-direction: column; align-items: stretch; gap: 16px; }
+  body .tj-copy { display: block; }
+  body .tj-copy .t-section-head { margin-top: 24px; transition: font-size 0.35s var(--ease-standard), margin 0.35s var(--ease-standard); }
+  body .tj-copy .lede { max-height: 12em; overflow: hidden; transition: max-height 0.35s var(--ease-standard), opacity 0.25s var(--ease-standard), margin 0.35s var(--ease-standard); }
+  body .tj-stage.compact .tj-copy .t-section-head { font-size: clamp(26px, 3vw, 40px); margin-top: 12px; margin-bottom: 0; }
+  body .tj-stage.compact .tj-copy .lede { max-height: 0; opacity: 0; margin-top: 0 !important; margin-bottom: 0; }
+  body .tj-stage.nt, body .tj-stage.nt * { transition: none !important; }
+  body .tj-box { width: 100%; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  body .how-stage { height: 100vh; height: 100lvh; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  /* System cards: tighter padding on phones; if a card still will not fit, the deck shrinks (--deck-s) rather than clip */
+  body .deck .feature { padding: 22px 24px; }
+  body .deck .feature .index { margin-bottom: 18px; }
+  body .deck .feature .frag { padding-top: 20px; }
+  body .features-grid.deck { transform: scale(var(--deck-s, 1)); transform-origin: top center; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  body .how-stage .how-step h4 { max-width: none; }
+}
