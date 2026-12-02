@@ -2207,3 +2207,12 @@ body .sys-seq { margin-top: -64px; }
   #how .how-step { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 18px; align-content: start; }
   #how .how-step > .step-block, #how .how-step > .tc-in-step { margin-top: 24px; align-self: start; }
 }
+
+/* Hero rhythm sized to the viewport, so the last line clears the fold on laptop heights. */
+body .hero { padding-top: clamp(84px, 13vh, 120px); }
+body .hero-status-row { margin-bottom: 0; }
+body .hero .t-hero { margin-top: clamp(20px, 3.5vh, 32px); font-size: min(var(--fs-hero), 10vh); } /* short windows cap the headline by height */
+body .hero .t-lede { margin-top: 20px; }
+body .hero .t-lede + .t-lede { margin-top: 12px; }
+body .hero-cta { margin-top: 28px; }
+body .hero-mini { margin-top: 20px; }
