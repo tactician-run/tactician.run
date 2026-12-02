@@ -1979,7 +1979,7 @@ body { background: var(--sec-a); }
 .tj-strip span:first-child { overflow: hidden; text-overflow: ellipsis; }
 .tj-strip span:last-child { flex: none; }
 .tj-dir { padding: 16px 16px 14px; border-bottom: 1px solid var(--border-soft); }
-.tj-vrow { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.tj-vrow { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .tj-verb { font-family: var(--font-ui); font-weight: 600; font-size: clamp(46px, 12vw, 64px); line-height: 0.95; letter-spacing: -0.035em; transition: color 0.25s var(--ease-standard); }
 .tj-verb.swap { animation: tj-swap 0.35s var(--ease-standard); }
 @keyframes tj-swap { from { opacity: 0.15; transform: translateY(8px); } }
@@ -2160,7 +2160,7 @@ body .founding-rate .fr-headline { font-family: var(--font-mono); font-size: 10.
 
 /* Showcase auto-advance timer: a thin bar along the active tab's bottom edge */
 .cx-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: color-mix(in oklab, var(--text-on-active) 15%, transparent); overflow: hidden; }
-.cx-timer i { display: block; height: 100%; width: 100%; background: var(--text-on-active); transform-origin: left; transform: scaleX(0); animation: cx-fill 6s linear forwards; }
+.cx-timer i { display: block; height: 100%; width: 100%; background: var(--text-on-active); transform-origin: left; transform: scaleX(0); animation: cx-fill 10s linear forwards; }
 @keyframes cx-fill { to { transform: scaleX(1); } }
 
 /* System header pins with the deck. Full while the stage arrives; once the cards start it

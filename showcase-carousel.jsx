@@ -52,8 +52,8 @@
       tagline: 'The race, against the goal.',
       desc: 'Result against goal, and the goal against what the block supported on race eve, with the race kept out of its own evidence. How it was paced: halves, fade, heart-rate drift. Then the block\u2019s variances from plan, largest first. Stated, never claimed as causes.',
       rows: [
-        { k: 'Verdict', v: 'Ahead · On · Behind goal' },
-        { k: 'On goal', v: 'Within 1%' },
+        { k: 'Verdict', v: 'Ahead · Goal met · Behind' },
+        { k: 'Goal met', v: 'Within 1%' },
         { k: 'Causes', v: 'Never claimed' },
       ],
     },
@@ -164,7 +164,7 @@
       <div className="tc-module">
         <ModHead l="Race review · Half marathon" r="Previous block" />
         <div className="tc-verdict" style={{ paddingTop: 18 }}>
-          <div className="word ok">ON GOAL</div>
+          <div className="word ok">GOAL MET</div>
           <div className="line">1:35:12 against a 1:35:00 goal. Race-eve projection 1:35:40.</div>
         </div>
         <div className="tc-thirds verdict-triple">
