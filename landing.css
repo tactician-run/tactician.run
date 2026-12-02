@@ -2199,3 +2199,11 @@ body .sys-seq { margin-top: -64px; }
   .how-stage .how-grid { transform: none; }
   .how-stage .how-step, .how-stage .how-step.off { opacity: 1; transform: none; grid-area: auto; }
 }
+
+/* Side by side, the steps share one set of rows (label, heading, copy, box), so the three
+   boxes start on the same line whatever the length of the copy above them. */
+@media (min-width: 761px) {
+  #how .how-grid { grid-template-rows: auto auto auto auto; align-items: stretch; }
+  #how .how-step { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 18px; align-content: start; }
+  #how .how-step > .step-block, #how .how-step > .tc-in-step { margin-top: 24px; align-self: start; }
+}
