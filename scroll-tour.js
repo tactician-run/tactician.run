@@ -188,9 +188,10 @@
       const c = v > T.ceiling ? 'var(--status-deviating)' : v < T.under ? 'var(--status-at-risk)' : 'var(--text-primary)';
       acr.style.color = c; acrBar.style.background = c; acrBar.style.width = clamp(v / 1.5, 0, 1) * 100 + '%';
     }
-    // 03: executed draws in, then the current plan forward from NOW and the divergence band.
+    // 03: executed draws in to NOW first; only once it lands does the current plan extend
+    // forward from that point, with the divergence band. The two never draw at once.
     function spark(k) {
-      const d = clamp(k / 0.8, 0, 1), fwd = clamp((d - 0.7) / 0.3, 0, 1);
+      const d = clamp(k / 0.45, 0, 1), fwd = clamp((k - 0.45) / 0.35, 0, 1);
       exeLine.style.strokeDasharray = fwdLine.style.strokeDasharray = '1 1';
       exeLine.style.strokeDashoffset = String(1 - d); fwdLine.style.strokeDashoffset = String(1 - fwd);
       if (band) band.style.opacity = fwd;
