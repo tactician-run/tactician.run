@@ -545,16 +545,16 @@
         <div class="step-num"><span>STEP · 02</span><span>TRACK</span></div>
         <h4>Track progression and load.</h4>
         <p>Strava syncs in the background. Every completed workout is graded against what was prescribed and updates load, trajectory, and the rules that gate the next session.</p>
-        <div class="step-block">
+        <div class="step-block" id="sb-load">
           <div class="sb-head"><span>Load · 28D</span><span>SYNCED 06:14</span></div>
           <div class="sb-chart">
             <svg viewBox="0 0 280 80" preserveAspectRatio="none">
               <line x1="0" y1="44" x2="280" y2="44" style="stroke: var(--status-at-risk)" stroke-width="0.8" stroke-dasharray="3 3" opacity="0.7"/>
               <path d="M0 40 L28 41 L56 42 L84 43 L112 44 L140 44 L168 45 L196 46 L224 46 L252 47 L280 48"
                     fill="none" style="stroke: var(--text-ghost)" stroke-width="1" stroke-dasharray="3 3"/>
-              <path d="M0 44 L28 46 L56 47 L84 49 L112 50 L140 52 L168 53 L196 55 L224 56 L252 57 L280 58"
+              <path class="sb-exe" pathLength="1" d="M0 44 L28 46 L56 47 L84 49 L112 50 L140 52 L168 53 L196 55 L224 56 L252 57 L280 58"
                     fill="none" stroke="var(--text-primary)" stroke-width="1.5"/>
-              <circle cx="280" cy="58" r="3" style="fill: var(--status-at-risk)"/>
+              <circle class="sb-dot" cx="280" cy="58" r="3" style="fill: var(--status-at-risk); transition: opacity 0.2s"/>
             </svg>
           </div>
           <div class="sb-row"><span class="k">Acute 7d</span><span class="v">31.2 TSS</span></div>

@@ -262,33 +262,55 @@
     window.__tour.push({ update, layout });
   }
 
-  // ── Flow step 1: the build form fills itself in ──
-  // Labels stay put; each white value types in, one field after another, the first time the
-  // block is mostly on screen. The values stay in the markup, so without JS or with reduced
-  // motion the form simply reads filled.
+  // ── Flow steps: scroll-scrubbed, like the sections above ──
+  // No pin. Each block's progress runs from 0 as its top enters the bottom of the viewport
+  // to 1 when its top reaches 30% from the top, so scrolling back up reverses it. The final
+  // values stay in the markup: without JS or with reduced motion, each block reads complete.
   (function () {
-    const block = $('sb-input');
-    if (!block || RM || !('IntersectionObserver' in window)) return;
-    const vals = Array.from(block.querySelectorAll('.sb-row .v'));
-    const text = vals.map(v => v.textContent);
-    vals.forEach(v => { v.textContent = ' '; });
-    const caret = document.createElement('span'); caret.className = 'tt-caret';
-    const typeField = (i) => {
-      if (i >= vals.length) { caret.remove(); return; }
-      const v = vals[i], s = text[i]; let n = 0;
-      v.textContent = ''; v.appendChild(caret);
-      const step = () => {
-        n++;
-        v.textContent = s.slice(0, n); v.appendChild(caret);
-        if (n < s.length) setTimeout(step, 38 + Math.random() * 40);
-        else setTimeout(() => typeField(i + 1), 260);
-      };
-      setTimeout(step, 180);
+    if (RM) return;
+    const prog = el => {
+      const vh = window.innerHeight, top = el.getBoundingClientRect().top;
+      return clamp((vh * 0.95 - top) / (vh * 0.65), 0, 1);
     };
-    const io = new IntersectionObserver((es) => {
-      if (es.some(e => e.isIntersecting)) { io.disconnect(); typeField(0); }
-    }, { threshold: 0.6 });
-    io.observe(block);
+    const items = [];
+
+    // Step 1: the build form fills itself in. Labels stay; the values type in field by field.
+    const form = $('sb-input');
+    if (form) {
+      const vals = Array.from(form.querySelectorAll('.sb-row .v'));
+      const text = vals.map(v => v.textContent);
+      const total = text.reduce((n, s) => n + s.length, 0);
+      const caret = document.createElement('span'); caret.className = 'tt-caret';
+      let last = -1;
+      items.push(() => {
+        const k = prog(form), typed = Math.round(k * total);
+        if (typed === last) return; last = typed;
+        let left = typed, active = -1;
+        vals.forEach((v, i) => {
+          const n = clamp(left, 0, text[i].length); left -= n;
+          v.textContent = n ? text[i].slice(0, n) : ' ';
+          if (active < 0 && n < text[i].length) active = i;
+        });
+        if (active >= 0 && typed > 0) { if (vals[active].textContent === ' ') vals[active].textContent = ''; vals[active].appendChild(caret); }
+      });
+    }
+
+    // Step 2: executed load draws in left to right against the dashed references; the
+    // end marker lands with it.
+    const exe = document.querySelector('#sb-load .sb-exe'), dot = document.querySelector('#sb-load .sb-dot');
+    if (exe) {
+      const box = $('sb-load');
+      exe.style.strokeDasharray = '1 1';
+      items.push(() => {
+        const k = prog(box);
+        exe.style.strokeDashoffset = String(1 - k);
+        if (dot) dot.style.opacity = k >= 0.98 ? 1 : 0;
+      });
+    }
+
+    const update = () => items.forEach(f => f());
+    window.__tour = window.__tour || [];
+    window.__tour.push({ update, layout: update });
   })();
 
   // ── Wiring: one rAF-throttled scroll listener, one resize observer ──
