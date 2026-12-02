@@ -240,7 +240,7 @@
       });
       const ks = [0, 1, 2, 3].map(i => RM ? 1 : clamp((seg - i) / 0.7, 0, 1));
       pillsAt(ks[0]); gaugeAt(ks[1]); spark(ks[2]); teletype(ks[3]);
-      tabs.forEach((b, i) => { b.classList.toggle('on', i === active); b.querySelector('u').style.width = clamp(seg - i, 0, 1) * 100 + '%'; });
+      tabs.forEach((b, i) => { b.classList.toggle('on', i === active); b.style.setProperty('--p', clamp(seg - i, 0, 1) * 100 + '%'); });
     }
 
     function layout() {
