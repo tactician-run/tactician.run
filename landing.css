@@ -2121,13 +2121,12 @@ body .founding-rate .fr-headline { font-family: var(--font-mono); font-size: 10.
 .fl-col { margin: 0; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; } /* card row and caption row line up across both columns */
 .fl-drop { margin-top: 0; }
 .fl-card { display: flex; flex-direction: column; background: var(--sec-a); border: 1px solid var(--border); text-align: left; padding-bottom: 12px; }
-.fl-card .fl-ft, .fl-card .fl-btn { margin-top: auto; } /* both cards match height; the footer sits on the bottom edge */
+.fl-card .fl-ft { margin-top: auto; } /* both cards match height; the footer sits on the bottom edge */
 .fl-card .fl-row:nth-last-child(2) { margin-bottom: 12px; }
 .fl-hd { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
 .fl-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px; padding: 8px 12px 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em; color: var(--text-dim); white-space: nowrap; }
 .fl-row span:last-child { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; text-align: right; }
 .fl-ft { margin: 12px 12px 0; padding-top: 10px; border-top: 1px solid var(--border-soft); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--status-on-track); }
-.fl-btn { margin: 12px 12px 0; padding: 9px 10px; border-radius: var(--radius-control); background: var(--bg-active); color: var(--text-on-active); font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; }
 .fl-col figcaption { margin-top: 16px; }
 .fl-col figcaption b { display: block; font-family: var(--font-ui); font-size: clamp(16px, 2vw, 22px); font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
 .fl-col figcaption span { display: block; margin-top: 4px; font-size: 13px; color: var(--text-muted); }
