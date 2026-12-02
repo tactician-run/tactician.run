@@ -9,7 +9,7 @@
 // previous block.
 
 (function () {
-  const { useState, useRef } = React;
+  const { useState, useRef, useEffect } = React;
 
   // ─── Tabs metadata ─────────────────────────────────────────────────
   const tabs = [
@@ -227,6 +227,23 @@
   function Carousel() {
     const [active, setActive] = useState(0);
     const tabRefs = useRef([]);
+    // Auto-advance: a thin bar fills along the active tab, and when it finishes the next
+    // tab opens, looping. The bar is a CSS animation, so pausing it pauses the timer:
+    // on hover or focus inside the carousel, and while the section is off screen. Tapping a
+    // tab restarts its timer. No timer at all under reduced motion.
+    const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rootRef = useRef(null);
+    const [hold, setHold] = useState(false);
+    const [seen, setSeen] = useState(false);
+    const [cycle, setCycle] = useState(0);
+    useEffect(() => {
+      if (RM || !rootRef.current || !('IntersectionObserver' in window)) return;
+      const io = new IntersectionObserver(es => setSeen(es[0].isIntersecting), { threshold: 0.35 });
+      io.observe(rootRef.current);
+      return () => io.disconnect();
+    }, []);
+    const go = (i) => { setActive(i); setCycle(c => c + 1); };
+    const paused = hold || !seen;
     const Screen = screens[active];
     const tab = tabs[active];
 
@@ -238,12 +255,18 @@
       else if (ev.key === 'End') next = tabs.length - 1;
       if (next === null) return;
       ev.preventDefault();
-      setActive(next);
+      go(next);
       tabRefs.current[next] && tabRefs.current[next].focus();
     };
 
     return (
-      <div>
+      <div
+        ref={rootRef}
+        onMouseEnter={() => setHold(true)}
+        onMouseLeave={() => setHold(false)}
+        onFocus={() => setHold(true)}
+        onBlur={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) setHold(false); }}
+      >
         <div className="cx-tabs" role="tablist" aria-label="Tactician reviews" onKeyDown={onKey}>
           {tabs.map((t, i) => (
             <button
@@ -256,10 +279,19 @@
               aria-controls="cx-panel"
               tabIndex={i === active ? 0 : -1}
               className={'cx-tab' + (i === active ? ' on' : '')}
-              onClick={() => setActive(i)}
+              onClick={() => go(i)}
             >
               <span className="num">{t.num}</span>
               <span className="lbl">{t.label}</span>
+              {!RM && i === active && (
+                <span className="cx-timer" aria-hidden="true">
+                  <i
+                    key={cycle}
+                    style={{ animationPlayState: paused ? 'paused' : 'running' }}
+                    onAnimationEnd={() => go((active + 1) % tabs.length)}
+                  />
+                </span>
+              )}
             </button>
           ))}
         </div>

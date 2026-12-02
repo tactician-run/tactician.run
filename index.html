@@ -769,7 +769,7 @@
   <div class="container">
     <div class="brandblock">
       <div class="wordmark">Tactician</div>
-      <div class="tag">Training execution engine · Built for runners · 2026</div>
+      <div class="tag"><span class="nw">Training execution engine ·</span> <span class="nw">Built for runners · 2026</span></div>
     </div>
     <div class="foot-links">
       <a href="/support">Support</a>
@@ -1115,7 +1115,7 @@
           ticking = false;
           if (userTook) return;
           const vh = window.innerHeight, top = slide.getBoundingClientRect().top;
-          const k = Math.min(1, Math.max(0, (vh * 0.95 - top) / (vh * 0.5)));
+          const k = window.__howK ? window.__howK(2, slide) : Math.min(1, Math.max(0, (vh * 0.95 - top) / (vh * 0.5)));
           const st = root.dataset.state, ph = slide.dataset.phase;
           if (st === 'proposed' && (ph === 'idle' || ph === 'dragging')) {
             if (k >= 1) { byScroll = true; x = travel(); apply(); return; }

@@ -1806,13 +1806,14 @@ button { font-family: inherit; }
   gap: 32px; flex-wrap: wrap;
 }
 .foot .brandblock {
-  display: flex; flex-direction: column; gap: 12px; max-width: 440px;
+  display: flex; flex-direction: column; gap: 12px; max-width: 560px;
 }
 .foot .brandblock .wordmark {
   font-family: var(--font-ui); font-weight: 600;
   font-size: 22px; letter-spacing: -0.01em; color: var(--text-primary);
   text-transform: none;
 }
+.foot .brandblock .tag .nw { white-space: nowrap; } /* breaks only between the two halves, never before a lone year */
 .foot .brandblock .tag {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -2157,3 +2158,8 @@ body .founding-rate .fr-headline { font-family: var(--font-mono); font-size: 10.
    green in the brand map (PUSH/PROCEED green, MODIFY/REDUCE amber). console.css colours the
    card's accent with --status-at-risk, so point that token at green inside the card only. */
 .tc-console { --status-at-risk: var(--status-on-track); }
+
+/* Showcase auto-advance timer: a thin bar along the active tab's bottom edge */
+.cx-timer { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: color-mix(in oklab, var(--text-on-active) 15%, transparent); overflow: hidden; }
+.cx-timer i { display: block; height: 100%; width: 100%; background: var(--text-on-active); transform-origin: left; transform: scaleX(0); animation: cx-fill 6s linear forwards; }
+@keyframes cx-fill { to { transform: scaleX(1); } }
