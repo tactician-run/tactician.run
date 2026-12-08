@@ -2242,6 +2242,12 @@ body .tc-region + .tc-provenance { border-top: 0; }
 /* ── Phones: pinned stages fill the screen Safari shows; Trajectory header pins with the inset ── */
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
   body .tj-stage, body .sys-stage { height: 100vh; height: 100lvh; }
+  /* Scroll lengths in px, not viewport units. In-app browsers (Instagram) resize the whole web
+     view as their toolbars slide, so svh moves with them; ~12 screens of vh-sized tour then
+     shifted the page ~1,200px per toolbar toggle, which flipped the toolbars back, in a loop.
+     Values are the vh sizing above, taken at an 800px phone. */
+  body .tj-seq { height: 3900px; }
+  body .sys-seq { height: 3040px; }
   body .tj-head { display: none; }
   body .tj-seq { margin-top: -72px; }
   body .tj-grid { flex-direction: column; align-items: stretch; gap: 16px; }
@@ -2255,6 +2261,7 @@ body .tc-region + .tc-provenance { border-top: 0; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   body .how-stage { height: 100vh; height: 100lvh; }
+  body .how-seq { height: 2840px; } /* px for the same reason as .tj-seq above */
 }
 @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
   /* System cards: tighter padding on phones; if a card still will not fit, the deck shrinks (--deck-s) rather than clip */

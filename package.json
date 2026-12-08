@@ -1,6 +1,6 @@
 {
   "name": "tactician-landing",
-  "version": "1.2.3",
+  "version": "1.2.4",
   "private": true,
   "dependencies": {
     "@upstash/redis": "^1.28.0"
