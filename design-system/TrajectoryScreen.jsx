@@ -187,8 +187,7 @@ function NowBlock() {
     <div style={{ background: T.bgInk, padding: '0 16px 20px' }}>
       <TimelineMark tone="now" label="NOW" sub="SYSTEM STATE" />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <SystemConditionCard />
-        <SystemConfidenceCard />
+        <BlockVerdictCard />
         <ActiveConstraintsCard />
         <PhaseContextCard />
       </div>
@@ -196,49 +195,28 @@ function NowBlock() {
   );
 }
 
-function SystemConditionCard() {
+function BlockVerdictCard() {
   return (
     <TactCard padding={14}>
       <div style={{ height: 2, background: T.warn, margin: '-14px -14px 14px' }} />
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <MonoLabel size={10} color={T.warn} weight={700} tracking={0.22}>SYSTEM CONDITION</MonoLabel>
+          <MonoLabel size={10} color={T.warn} weight={700} tracking={0.22}>BLOCK STATE</MonoLabel>
           <div>
-            <div style={{ fontFamily: T.ui, fontSize: 26, fontWeight: 600, color: T.textPrimary, letterSpacing: '-0.02em' }}>Load elevated.</div>
-            <div style={{ fontFamily: T.ui, fontSize: 26, fontWeight: 600, color: T.textMuted, letterSpacing: '-0.02em' }}>Intensity capped.</div>
+            <div style={{ fontFamily: T.ui, fontSize: 44, fontWeight: 600, color: T.textPrimary, letterSpacing: '-0.03em', lineHeight: 1 }}>DIVERGED</div>
+            <div style={{ fontFamily: T.ui, fontSize: 13, fontWeight: 500, color: T.textMuted, marginTop: 8 }}>Block volume cut 6.2% across two weeks. 2 rules enforced.</div>
           </div>
         </div>
         <StatusDot color={T.warn} size={10} pulse />
       </div>
-      {/* 3-axis strip */}
-      <div style={{ display: 'flex', border: `1px solid ${T.border}`, marginTop: 16 }}>
-        <Axis label="LOAD" value="ELEVATED" tone="warn" />
-        <div style={{ width: 1, background: T.border }} />
-        <Axis label="INTENSITY" value="CAPPED" tone="warn" />
-        <div style={{ width: 1, background: T.border }} />
-        <Axis label="STATUS" value="RECOVERING" />
-      </div>
       {/* numerics footer */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16 }}>
         <MicroMetric label="ACUTE" value="42.0" unit="TSS" />
         <MicroMetric label="CHRONIC" value="35.6" unit="TSS" />
         <MicroMetric label="ACR" value="1.34" tone="warn" />
         <MicroMetric label="DAYS REST" value="5" unit="D" />
       </div>
     </TactCard>
-  );
-}
-
-function Axis({ label, value, tone = 'default' }) {
-  const c = toneColor(tone);
-  return (
-    <div style={{
-      flex: 1, padding: '8px 0',
-      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
-    }}>
-      <MonoLabel size={9} color={T.textGhost}>{label}</MonoLabel>
-      <MonoLabel size={10} color={c} weight={700} tracking={0.14}>{value}</MonoLabel>
-    </div>
   );
 }
 
@@ -252,28 +230,6 @@ function MicroMetric({ label, value, unit = '', tone = 'default' }) {
         {unit && <MonoLabel size={8} color={T.textGhost}>{unit}</MonoLabel>}
       </div>
     </div>
-  );
-}
-
-function SystemConfidenceCard() {
-  const level = 4;
-  return (
-    <TactCard>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <MonoLabel size={10} color={T.textPrimary} weight={600} tracking={0.22}>SYSTEM CONFIDENCE</MonoLabel>
-        <MonoLabel size={10} color={T.ok} weight={700} tracking={0.14}>HIGH</MonoLabel>
-      </div>
-      <div style={{ display: 'flex', gap: 3, margin: '12px 0' }}>
-        {[0,1,2,3,4].map(i => (
-          <div key={i} style={{ flex: 1, height: 4, background: i < level ? T.ok : T.bgElevated }} />
-        ))}
-      </div>
-      <div style={{ border: `1px solid ${T.border}` }}>
-        <KVRow k="ADHERENCE" v="86%" />
-        <KVRow k="WORKOUTS 28D" v="18" />
-        <KVRow k="HARD 7D" v="2" warn last />
-      </div>
-    </TactCard>
   );
 }
 
