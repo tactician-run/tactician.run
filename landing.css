@@ -190,7 +190,6 @@ button { font-family: inherit; }
 }
 /* Token-based — adapts to both light and dark mode automatically */
 .nav.scrolled .nav-brand { color: var(--text-primary); }
-.nav.scrolled .nav-brand .glyph { color: var(--text-primary); }
 .nav.scrolled .nav-links a { color: var(--text-muted); }
 .nav.scrolled .nav-links a:hover,
 .nav.scrolled .nav-links a.active { color: var(--text-primary); }
@@ -204,22 +203,29 @@ button { font-family: inherit; }
   display: flex; align-items: center; justify-content: space-between;
   width: 100%;
 }
-.nav-brand {
-  display: inline-flex; align-items: center; gap: 12px;
-  font-family: var(--font-ui);
-  font-size: 17px; font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
+/* Logo lockup: the one mark + wordmark, shared by the nav, footer, Flow pill and legal pages.
+   Matches the app (TacticianLogo + TacticianWordmark). Set --mark to resize; the rest scales. */
+.lockup {
+  --mark: 22px;
+  display: inline-flex; align-items: center; gap: calc(var(--mark) * 12 / 22);
+  color: inherit; text-decoration: none;
 }
-.nav-brand .glyph {
-  width: 22px; height: 22px;
+.lockup-mark {
+  width: var(--mark); height: var(--mark); flex: none; box-sizing: border-box;
   border: 1px solid currentColor;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.nav-brand .glyph::after {
+.lockup-mark::after {
   content: "";
-  width: 7px; height: 7px; background: currentColor;
+  width: calc(var(--mark) * 7 / 22); height: calc(var(--mark) * 7 / 22); background: currentColor;
 }
+.lockup-word {
+  font-family: var(--font-ui); font-weight: 400;
+  font-size: calc(var(--mark) * 14 / 22); line-height: 1;
+  letter-spacing: 0.235em; margin-right: -0.235em; /* drop the space after the N */
+  text-transform: uppercase; white-space: nowrap;
+}
+.nav-brand { color: var(--text-primary); }
 .nav-meta {
   display: flex; align-items: center; gap: 28px;
 }
@@ -1808,11 +1814,7 @@ button { font-family: inherit; }
 .foot .brandblock {
   display: flex; flex-direction: column; gap: 12px; max-width: 560px;
 }
-.foot .brandblock .wordmark {
-  font-family: var(--font-ui); font-weight: 600;
-  font-size: 22px; letter-spacing: -0.01em; color: var(--text-primary);
-  text-transform: none;
-}
+.foot .brandblock .lockup { color: var(--text-primary); min-height: 32px; }
 .foot .brandblock .tag .nw { white-space: nowrap; } /* breaks only between the two halves, never before a lone year */
 .foot .brandblock .tag {
   font-family: var(--font-mono);
@@ -2136,10 +2138,8 @@ body .founding-rate .fr-headline { font-family: var(--font-mono); font-size: 10.
 .fl-stem { width: 1px; height: 22px; margin: 0 auto; background: var(--text-primary); }
 .fl-pill { display: inline-flex; align-items: baseline; gap: 12px; background: var(--bg-active); color: var(--text-on-active); border-radius: 999px; padding: 15px 28px; font-family: var(--font-ui); font-size: clamp(18px, 2.2vw, 24px); font-weight: 600; letter-spacing: -0.02em; }
 .fl-pill { align-items: center; }
-.fl-glyph { width: 22px; height: 22px; border: 1px solid currentColor; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.fl-glyph::after { content: ""; width: 7px; height: 7px; background: currentColor; }
-.fl-name { margin-left: -2px; }
-@media (max-width: 600px) { .fl-pill { padding: 13px 20px; gap: 10px; } .fl-pill small { letter-spacing: 0.12em; } }
+.fl-pill .lockup { min-height: 1.45em; } /* the pill keeps its height */
+@media (max-width: 600px) { .fl-pill { padding: 13px 20px; gap: 10px; } .fl-pill .lockup { --mark: 18px; } .fl-pill small { letter-spacing: 0.12em; } }
 .fl-pill small { font-family: var(--font-mono); font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.6; }
 .fl-feed { position: relative; height: 56px; }
 .fl-feed i { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--status-on-track); }
