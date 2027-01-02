@@ -779,7 +779,7 @@
       <a href="https://www.instagram.com/tactician.run/" target="_blank" rel="noopener noreferrer">Instagram</a>
     </div>
     <div class="foot-meta">
-      <span>v1.2.8</span>
+      <span>v1.2.9</span>
       <div class="theme-toggle" id="theme-toggle" role="group" aria-label="Display mode">
         <button class="tt-opt" data-val="system">System</button>
         <button class="tt-opt" data-val="dark">Dark</button>
@@ -806,6 +806,31 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
+  // ── After a long jump, re-aim if the page shifts (toolbar resize, late fonts, seat count).
+  // Stops after 1.5s, or the moment the visitor touches, scrolls or types.
+  let endHold = null;
+  function holdJump(topOf) {
+    if (endHold) endHold();
+    const inputs = ['touchstart', 'pointerdown', 'wheel', 'keydown'];
+    const aim = () => {
+      const top = topOf();
+      if (Math.abs(top - window.scrollY) > 2) window.scrollTo({ top, behavior: 'instant' });
+    };
+    const ro = new ResizeObserver(aim);
+    const stop = () => {
+      ro.disconnect();
+      clearTimeout(timer);
+      window.removeEventListener('resize', aim);
+      inputs.forEach(t => window.removeEventListener(t, stop));
+      endHold = null;
+    };
+    const timer = setTimeout(stop, 1500);
+    endHold = stop;
+    ro.observe(document.body);
+    window.addEventListener('resize', aim);
+    inputs.forEach(t => window.addEventListener(t, stop, { passive: true }));
+  }
+
   // ── Smooth scroll for jump links
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', (ev) => {
@@ -813,9 +838,14 @@
       const tgt = document.getElementById(id);
       if (!tgt) return;
       ev.preventDefault();
-      const top = id === 'top' ? 0 : tgt.getBoundingClientRect().top + window.scrollY - 64;
-      window.scrollTo({ top, behavior: 'smooth' });
+      const topOf = () => id === 'top' ? 0 : tgt.getBoundingClientRect().top + window.scrollY - 64;
+      const top = topOf();
+      // Long jumps are instant. Join Waitlist crosses ~15,000px of pinned tour on a phone, and
+      // Instagram's web view resizes itself mid-animation as its toolbars slide.
+      const far = Math.abs(top - window.scrollY) > window.innerHeight * 3;
+      window.scrollTo({ top, behavior: far ? 'instant' : 'smooth' });
       history.replaceState(null, '', '#' + id);
+      if (far) holdJump(topOf);
     });
   });
 
