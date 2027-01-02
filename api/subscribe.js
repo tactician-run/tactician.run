@@ -1,3 +1,4 @@
+const { randomUUID } = require('crypto');
 const { Redis } = require('@upstash/redis');
 const { FOUNDING_LIMIT, claimedSeats, foundingNumber } = require('./_seats');
 
@@ -21,14 +22,35 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // One Loops API call. Never throws on a non-2xx or unparseable body; `ok` covers both the
 // HTTP status and Loops' own `success: false`.
-async function loops(apiKey, method, path, payload) {
+async function loops(apiKey, method, path, payload, headers) {
   const r = await fetch(`https://app.loops.so/api/v1${path}`, {
     method,
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}`, ...headers },
     body: payload ? JSON.stringify(payload) : undefined,
   });
   const data = await r.json().catch(() => null);
   return { status: r.status, ok: r.ok && !(data && data.success === false), data };
+}
+
+// A step that runs after the signup already stands: up to three tries, never throws, so a Loops
+// outage cannot tell someone who is on the list that they failed. Every try carries the same
+// idempotency key, and Loops answers 409 to a repeat, so a retry cannot send a second email.
+async function afterSignup(apiKey, label, method, path, payload) {
+  const headers = { 'Idempotency-Key': randomUUID() };
+  let status = 'network error';
+  for (const wait of [0, 300, 900]) {
+    if (wait) await sleep(wait);
+    try {
+      const r = await loops(apiKey, method, path, payload, headers);
+      if (r.ok || r.status === 409) return true;
+      status = r.status;
+      if (r.status < 500 && r.status !== 429) break; // a bad request stays bad
+    } catch (_) {
+      status = 'network error';
+    }
+  }
+  console.error(`Loops ${label} failed, status:`, status);
+  return false;
 }
 
 // Returns undefined if absent, a trimmed string if valid, or null if the value
@@ -212,46 +234,13 @@ module.exports = async function handler(req, res) {
 
     const seatPayload = { email, userGroup: 'waitlist', foundingAthlete };
     if (foundingAthleteNumber !== null) seatPayload.foundingAthleteNumber = foundingAthleteNumber;
-    let seated = await loops(loopsApiKey, 'PUT', '/contacts/update', seatPayload);
-    if (!seated.ok) {
-      await sleep(300);
-      seated = await loops(loopsApiKey, 'PUT', '/contacts/update', seatPayload);
-    }
-    if (!seated.ok) {
-      // Non-fatal: the person is on the list and the number is in Redis and their email.
-      console.error('Loops seat number update failed, status:', seated.status, 'seat:', foundingAthleteNumber);
-    }
+    await afterSignup(loopsApiKey, `seat number update (#${foundingAthleteNumber})`, 'PUT', '/contacts/update', seatPayload);
 
-    // ── Step 2 — Trigger the waitlistSignup event ───────────────────────────
-    // Contact already exists at this point, so the seat stays claimed on
-    // failure (the person is on the list) and we return a generic error.
-    const eventPayload = { email, eventName: 'waitlistSignup' };
+    // ── Step 2 — Event (starts the email sequence) and confirmation email ───
+    // The person is on the list and holds their number, so neither can fail the signup. The
+    // email goes out even when the event does not.
+    await afterSignup(loopsApiKey, 'waitlistSignup event', 'POST', '/events/send', { email, eventName: 'waitlistSignup' });
 
-    const eventRes = await fetch('https://app.loops.so/api/v1/events/send', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${loopsApiKey}`,
-      },
-      body: JSON.stringify(eventPayload),
-    });
-
-    const eventData = await eventRes.json().catch(() => {
-      console.error('Loops event JSON parse error');
-      return null;
-    });
-
-    if (eventRes.status === 429) {
-      console.error('Loops event rate limited, status: 429');
-      return res.status(429).json({ success: false, message: 'Too many requests. Please try again in a moment.' });
-    }
-
-    if (!eventRes.ok || (eventData && eventData.success === false)) {
-      console.error('Loops event trigger failed, status:', eventRes.status);
-      return res.status(502).json({ success: false, message: 'Signup failed. Please try again.' });
-    }
-
-    // ── Step 3 — Send confirmation email (one per signup) ───────────────────
     const txPayload = foundingAthlete
       ? {
           transactionalId: 'cmpq13v9702sh0jzy84u4gual',
@@ -263,20 +252,7 @@ module.exports = async function handler(req, res) {
           email,
           dataVariables: { firstName },
         };
-
-    const txRes = await fetch('https://app.loops.so/api/v1/transactional', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${loopsApiKey}`,
-      },
-      body: JSON.stringify(txPayload),
-    });
-
-    if (!txRes.ok) {
-      // Non-fatal: the contact and event succeeded, so the signup stands.
-      console.error('Loops transactional send failed, status:', txRes.status);
-    }
+    await afterSignup(loopsApiKey, 'confirmation email', 'POST', '/transactional', txPayload);
 
     return res.status(200).json({ success: true, foundingAthlete, seatsRemaining, foundingAthleteNumber });
   } catch (err) {
