@@ -723,11 +723,11 @@
     <form class="final-form reveal" data-delay="1" id="waitlist-form" autocomplete="off" data-clarity-mask="true">
       <div class="field">
         <label for="f-name"><span>Name</span><span class="req">*</span></label>
-        <input id="f-name" name="name" type="text" placeholder="Devon Smith" required />
+        <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Devon Smith" required />
       </div>
       <div class="field">
         <label for="f-email"><span>Email</span><span class="req">*</span></label>
-        <input id="f-email" name="email" type="email" placeholder="devon@example.com" required />
+        <input id="f-email" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="devon@example.com" required />
       </div>
       <div class="field">
         <label for="f-race"><span>Goal race</span><span class="opt">optional</span></label>
@@ -742,6 +742,13 @@
           <option value="build-plans">I build my own plans</option>
           <option value="with-coach">Working with a coach</option>
         </select>
+      </div>
+      <div class="form-hint-row" id="email-hint" role="alert" hidden>
+        <span>Did you mean <strong id="email-hint-value"></strong>?</span>
+        <span class="hint-actions">
+          <button type="button" id="email-hint-use">Use it</button>
+          <button type="button" id="email-hint-keep">Keep mine</button>
+        </span>
       </div>
       <div class="form-error-row" id="waitlist-error-bar" role="alert" style="display:none;"></div>
       <div class="final-submit">
@@ -779,7 +786,7 @@
       <a href="https://www.instagram.com/tactician.run/" target="_blank" rel="noopener noreferrer">Instagram</a>
     </div>
     <div class="foot-meta">
-      <span>v1.2.9</span>
+      <span>v1.2.10</span>
       <div class="theme-toggle" id="theme-toggle" role="group" aria-label="Display mode">
         <button class="tt-opt" data-val="system">System</button>
         <button class="tt-opt" data-val="dark">Dark</button>
@@ -933,8 +940,52 @@
   }
   loadSeats();
 
+  // ── Mistyped email domains (gmial.com, yahoo.con). Asks once; the visitor's answer stands.
+  const MAIL_DOMAINS = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'protonmail.com', 'comcast.net'];
+  // Real domains one edit away from the list above. Never questioned.
+  const REAL_DOMAINS = ['mail.com', 'email.com', 'ymail.com', 'yahoo.co', 'yahoo.ca', 'yahoo.cn', 'hotmail.co', 'outlook.co', 'me.com'];
+  // True when b is one insert, delete, swap or adjacent transposition from a.
+  function oneEdit(a, b) {
+    if (a === b || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    const x = a.slice(i), y = b.slice(i);
+    return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) ||
+      (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+  }
+  function suggestEmail(email) {
+    const at = email.lastIndexOf('@');
+    const domain = email.slice(at + 1).toLowerCase();
+    if (at < 1 || MAIL_DOMAINS.includes(domain) || REAL_DOMAINS.includes(domain)) return null;
+    const hit = MAIL_DOMAINS.find(d => oneEdit(domain, d));
+    return hit ? email.slice(0, at + 1) + hit : null;
+  }
+  const emailInput = document.getElementById('f-email');
+  const emailHint = document.getElementById('email-hint');
+  let keptEmail = null;
+  document.getElementById('email-hint-use').addEventListener('click', () => {
+    emailInput.value = document.getElementById('email-hint-value').textContent;
+    emailHint.hidden = true;
+    form.requestSubmit();
+  });
+  document.getElementById('email-hint-keep').addEventListener('click', () => {
+    keptEmail = emailInput.value.trim();
+    emailHint.hidden = true;
+    form.requestSubmit();
+  });
+  emailInput.addEventListener('input', () => { emailHint.hidden = true; });
+
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
+
+    const typed = emailInput.value.trim();
+    const better = typed === keptEmail ? null : suggestEmail(typed);
+    if (better) {
+      document.getElementById('email-hint-value').textContent = better;
+      errorBar.style.display = 'none';
+      emailHint.hidden = false;
+      return;
+    }
 
     errorBar.style.display = 'none';
     errorBar.textContent = '';
@@ -950,15 +1001,13 @@
     if (race)  payload.goalRace = race;
     if (level) payload.experienceLevel = level;
 
-    try {
-      const storedUtm = sessionStorage.getItem('tact_utm');
-      if (storedUtm) {
-        const utm = JSON.parse(storedUtm);
-        ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach((f) => {
-          if (utm[f]) payload[f] = utm[f];
-        });
-      }
-    } catch (e) {}
+    // First-touch UTM from the entry link; the current URL covers blocked or empty storage.
+    let utm = null;
+    try { utm = JSON.parse(sessionStorage.getItem('tact_utm')); } catch (e) {}
+    if (!utm) utm = Object.fromEntries(new URLSearchParams(window.location.search));
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach((f) => {
+      if (utm[f]) payload[f] = utm[f];
+    });
 
     try {
       const res = await fetch('/api/subscribe', {

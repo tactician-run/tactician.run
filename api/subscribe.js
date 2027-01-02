@@ -1,11 +1,10 @@
 const { Redis } = require('@upstash/redis');
+const { FOUNDING_LIMIT, claimedSeats, foundingNumber } = require('./_seats');
 
 const redis = new Redis({
   url: process.env.UPSTASH_REDIS_REST_URL,
   token: process.env.UPSTASH_REDIS_REST_TOKEN,
 });
-
-const FOUNDING_LIMIT = 100;
 
 // Rate limit: 5 requests per IP per 10 minutes.
 const RATE_LIMIT_MAX = 5;
@@ -19,6 +18,18 @@ const MAX_FIELD = 200;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// One Loops API call. Never throws on a non-2xx or unparseable body; `ok` covers both the
+// HTTP status and Loops' own `success: false`.
+async function loops(apiKey, method, path, payload) {
+  const r = await fetch(`https://app.loops.so/api/v1${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+    body: payload ? JSON.stringify(payload) : undefined,
+  });
+  const data = await r.json().catch(() => null);
+  return { status: r.status, ok: r.ok && !(data && data.success === false), data };
+}
 
 // Returns undefined if absent, a trimmed string if valid, or null if the value
 // is present but not a string / too long.
@@ -118,7 +129,7 @@ module.exports = async function handler(req, res) {
       }
 
       const currentCount = Number((await redis.get('founding_athlete_count')) ?? 0);
-      const seatsRemaining = Math.max(0, FOUNDING_LIMIT - currentCount);
+      const seatsRemaining = FOUNDING_LIMIT - claimedSeats(currentCount);
 
       if (stored && typeof stored === 'object') {
         return res.status(200).json({
@@ -132,7 +143,7 @@ module.exports = async function handler(req, res) {
       // Still pending (rare): respond without issuing a number or an email.
       return res.status(200).json({
         success: true,
-        foundingAthlete: currentCount <= FOUNDING_LIMIT,
+        foundingAthlete: foundingNumber(currentCount) !== null,
         seatsRemaining,
         foundingAthleteNumber: null,
       });
@@ -140,20 +151,9 @@ module.exports = async function handler(req, res) {
 
     seatClaimed = true;
 
-    // We own the claim, so this is the only increment for this email.
-    const newCount = await redis.incr('founding_athlete_count');
-    const foundingAthlete = newCount <= FOUNDING_LIMIT;
-    const seatsRemaining = Math.max(0, FOUNDING_LIMIT - newCount);
-    const foundingAthleteNumber = foundingAthlete ? newCount : null;
-
-    // ── Step 1 — Create/update the Loops contact ────────────────────────────
-    const contactPayload = {
-      email,
-      firstName,
-      userGroup: 'waitlist',
-      foundingAthlete: Boolean(foundingAthlete),
-    };
-    if (foundingAthleteNumber !== null) contactPayload.foundingAthleteNumber = foundingAthleteNumber;
+    // ── Step 1 — Create the Loops contact ───────────────────────────────────
+    // The contact comes first and the seat second, so a failed signup never uses a seat.
+    const contactPayload = { email, firstName, userGroup: 'waitlist' };
     if (goalRace)        contactPayload.goalRace = goalRace;
     if (experienceLevel) contactPayload.experienceLevel = experienceLevel;
     if (utm_source)      contactPayload.utm_source = utm_source;
@@ -161,37 +161,66 @@ module.exports = async function handler(req, res) {
     if (utm_campaign)    contactPayload.utm_campaign = utm_campaign;
     if (utm_content)     contactPayload.utm_content = utm_content;
 
-    const contactRes = await fetch('https://app.loops.so/api/v1/contacts/create', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${loopsApiKey}`,
-      },
-      body: JSON.stringify(contactPayload),
-    });
+    const created = await loops(loopsApiKey, 'POST', '/contacts/create', contactPayload);
 
-    const contactData = await contactRes.json().catch(() => {
-      console.error('Loops contact JSON parse error');
-      return null;
-    });
-
-    if (contactRes.status === 429) {
-      console.error('Loops contact rate limited, status: 429');
-      // Signup did not complete. Release the claim and leave the counter alone
-      // so the person can retry without being blocked by their own claim.
+    if (created.status === 409) {
+      // Already in Loops with no seat record here (signups before 2026-10-04 have none).
+      // If they hold a founding number, return it; do not issue a second one.
+      const found = await loops(loopsApiKey, 'GET', `/contacts/find?email=${encodeURIComponent(email)}`);
+      if (!found.ok || !Array.isArray(found.data)) {
+        console.error('Loops contact lookup failed, status:', found.status);
+        await redis.del(emailKey);
+        seatClaimed = false;
+        return res.status(502).json({ success: false, message: 'Signup failed. Please try again.' });
+      }
+      const existing = found.data[0];
+      if (existing && existing.foundingAthleteNumber) {
+        const n = existing.foundingAthleteNumber;
+        await redis.set(emailKey, { f: true, n });
+        const count = Number((await redis.get('founding_athlete_count')) ?? 0);
+        return res.status(200).json({
+          success: true,
+          foundingAthlete: true,
+          seatsRemaining: FOUNDING_LIMIT - claimedSeats(count),
+          foundingAthleteNumber: n,
+        });
+      }
+    } else if (!created.ok) {
+      console.error('Loops contact creation failed, status:', created.status);
+      // Signup did not complete. Release the claim so the person can retry.
       await redis.del(emailKey);
       seatClaimed = false;
-      return res.status(429).json({ success: false, message: 'Too many requests. Please try again in a moment.' });
-    }
-
-    if (!contactRes.ok || (contactData && contactData.success === false)) {
-      console.error('Loops contact creation failed, status:', contactRes.status);
-      await redis.del(emailKey);
-      seatClaimed = false;
+      if (created.status === 429) {
+        return res.status(429).json({ success: false, message: 'Too many requests. Please try again in a moment.' });
+      }
+      if (created.status === 400) {
+        return res.status(400).json({ success: false, message: 'That email was not accepted. Please check it and try again.' });
+      }
       return res.status(502).json({ success: false, message: 'Signup failed. Please try again.' });
     }
 
     contactCreated = true;
+
+    // The contact exists and we own the claim, so this is the only increment for this email.
+    const newCount = await redis.incr('founding_athlete_count');
+    const foundingAthleteNumber = foundingNumber(newCount);
+    const foundingAthlete = foundingAthleteNumber !== null;
+    const seatsRemaining = FOUNDING_LIMIT - claimedSeats(newCount);
+
+    // Record the seat now, so a failure in any later step cannot lose the number.
+    await redis.set(emailKey, { f: foundingAthlete, n: foundingAthleteNumber });
+
+    const seatPayload = { email, userGroup: 'waitlist', foundingAthlete };
+    if (foundingAthleteNumber !== null) seatPayload.foundingAthleteNumber = foundingAthleteNumber;
+    let seated = await loops(loopsApiKey, 'PUT', '/contacts/update', seatPayload);
+    if (!seated.ok) {
+      await sleep(300);
+      seated = await loops(loopsApiKey, 'PUT', '/contacts/update', seatPayload);
+    }
+    if (!seated.ok) {
+      // Non-fatal: the person is on the list and the number is in Redis and their email.
+      console.error('Loops seat number update failed, status:', seated.status, 'seat:', foundingAthleteNumber);
+    }
 
     // ── Step 2 — Trigger the waitlistSignup event ───────────────────────────
     // Contact already exists at this point, so the seat stays claimed on
@@ -248,10 +277,6 @@ module.exports = async function handler(req, res) {
       // Non-fatal: the contact and event succeeded, so the signup stands.
       console.error('Loops transactional send failed, status:', txRes.status);
     }
-
-    // Finalize the seat record so future duplicate submits read the original
-    // result instead of re-claiming.
-    await redis.set(emailKey, { f: foundingAthlete, n: foundingAthleteNumber });
 
     return res.status(200).json({ success: true, foundingAthlete, seatsRemaining, foundingAthleteNumber });
   } catch (err) {
